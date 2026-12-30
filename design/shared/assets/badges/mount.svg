@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 120" preserveAspectRatio="none">
+  <style>
+    @media (max-height: 40px) { .engraved { display: none } }
+  </style>
+  <defs>
+    <linearGradient id="copper" x2=".24" y2="1">
+      <stop stop-color="#fff1b9"/><stop offset=".14" stop-color="#ed9656"/>
+      <stop offset=".42" stop-color="#874027"/><stop offset=".59" stop-color="#ffc079"/>
+      <stop offset=".87" stop-color="#ad5032"/><stop offset="1" stop-color="#ffb06e"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".28" y2="1">
+      <stop stop-color="#fffef2"/><stop offset=".23" stop-color="#c8d9ed"/>
+      <stop offset=".42" stop-color="#657998"/><stop offset=".58" stop-color="#effbff"/>
+      <stop offset=".83" stop-color="#788eab"/><stop offset="1" stop-color="#def6ff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".2" x2=".48" y2="1">
+      <stop stop-color="#fffaac"/><stop offset=".19" stop-color="#ffb62a"/>
+      <stop offset=".39" stop-color="#ad5312"/><stop offset=".54" stop-color="#fff590"/>
+      <stop offset=".68" stop-color="#ffbf2e"/><stop offset=".88" stop-color="#c36107"/>
+      <stop offset="1" stop-color="#ffdb59"/>
+    </linearGradient>
+    <linearGradient id="mint" x2=".37" y2="1">
+      <stop stop-color="#f4fff9"/><stop offset=".34" stop-color="#4bf6d4"/>
+      <stop offset=".5" stop-color="#0b8893"/><stop offset=".8" stop-color="#3ee0d2"/>
+      <stop offset="1" stop-color="#e6ffef"/>
+    </linearGradient>
+    <linearGradient id="ice" x1=".25" x2=".7" y2="1">
+      <stop stop-color="#f6fcff"/><stop offset=".22" stop-color="#43eaff"/>
+      <stop offset=".4" stop-color="#5273ff"/><stop offset=".6" stop-color="#baedff"/>
+      <stop offset=".78" stop-color="#8e6bff"/><stop offset="1" stop-color="#4ae6ff"/>
+    </linearGradient>
+    <linearGradient id="amethyst" x2=".12" y2="1">
+      <stop stop-color="#ffc5ff"/><stop offset=".24" stop-color="#cf78fa"/>
+      <stop offset=".46" stop-color="#672ccd"/><stop offset=".62" stop-color="#eea2ff"/>
+      <stop offset=".83" stop-color="#9039ef"/><stop offset="1" stop-color="#f2caff"/>
+    </linearGradient>
+    <linearGradient id="ruby" x1=".1" x2=".55" y2="1">
+      <stop stop-color="#ffdbca"/><stop offset=".28" stop-color="#ff5485"/>
+      <stop offset=".63" stop-color="#d30c55"/><stop offset="1" stop-color="#610f57"/>
+    </linearGradient>
+    <radialGradient id="bowl" cx=".41" cy=".27" r=".74">
+      <stop stop-color="#c2e5ff" stop-opacity=".18"/>
+      <stop offset=".54" stop-color="#160d35" stop-opacity=".34"/>
+      <stop offset=".87" stop-color="#03081b" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#0d1325" stop-opacity=".36"/>
+    </radialGradient>
+    <radialGradient id="shade">
+      <stop offset=".8" stop-color="#0b1322" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#0b1322" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- The enamel cup inherits its metal from fill and its centre from color. -->
+    <g id="cup">
+      <ellipse cy="3" rx="55" ry="54" fill="url(#shade)"/>
+      <circle cy=".7" r="50.5" stroke="#111526" stroke-width="3"/>
+      <circle r="49.5" stroke="#fff" stroke-opacity=".52"/>
+      <circle r="46" fill="none" stroke="#180e23" stroke-opacity=".6" stroke-width="1.5"/>
+      <circle r="43" fill="currentColor" stroke="#100f23" stroke-width="1.5"/>
+      <circle r="42" fill="url(#bowl)" stroke="#fff" stroke-opacity=".25"/>
+    </g>
+    <g id="stud">
+      <path d="M0-55 7-48 0-42-7-48Z" stroke="#192039" stroke-width="1.5"/>
+      <path d="M0-54 6-48H0Z" fill="#fff" opacity=".72"/>
+      <path d="M0-43-6-48H0Z" fill="#0d1535" opacity=".45"/>
+    </g>
+    <g id="cross">
+      <use href="#stud"/><use href="#stud" transform="rotate(90)"/>
+      <use href="#stud" transform="rotate(180)"/><use href="#stud" transform="rotate(270)"/>
+    </g>
+    <g id="leaf">
+      <path d="M1 48Q-7 58-19 54Q-10 46 1 48Z" stroke="#603311" stroke-width="1.2"/>
+      <path d="M-18 54Q-9 48-1 48Q-9 52-18 54Z" fill="#fff8bc"/>
+    </g>
+    <g id="laurel">
+      <use href="#leaf"/><use href="#leaf" transform="rotate(17)"/>
+      <use href="#leaf" transform="rotate(34)"/><use href="#leaf" transform="rotate(51)"/>
+      <use href="#leaf" transform="rotate(68)"/>
+    </g>
+    <g id="socket">
+      <path d="M-16-45-10-54 0-58 10-54 16-45 6-43H-6Z" fill="url(#steel)" stroke="#122438" stroke-width="1.8"/>
+      <path d="M-10-50 0-56 10-50 4-45H-4Z" fill="url(#mint)" stroke="#084850" stroke-width="1.5"/>
+      <path d="M-9-50 0-55 4-46Z" fill="#d8fffa"/>
+      <path d="M0-55 9-50 4-46Z" fill="#008a85"/>
+    </g>
+    <g id="crystal">
+      <path d="M0-59 12-47 0-41-12-47Z" stroke="#102258" stroke-linejoin="round" stroke-width="1.5"/>
+      <path d="M0-58 1-49-10-47Z" fill="#eeffff"/>
+      <path d="M0-58 10-47 1-49Z" fill="#fff" opacity=".36"/>
+      <path d="M1-49 10-47 0-42Z" fill="#2c1da2" opacity=".6"/>
+      <path d="M-10-47 1-49 0-42Z" fill="#fff" opacity=".19"/>
+    </g>
+    <g id="points">
+      <use href="#crystal"/><use href="#crystal" transform="rotate(90)"/>
+      <use href="#crystal" transform="rotate(180)"/><use href="#crystal" transform="rotate(270)"/>
+    </g>
+    <g id="plume" stroke-linejoin="round">
+      <path d="M-42 28C-62 16-64-13-46-39Q-48-23-35-20Z" fill="url(#amethyst)" stroke="#260d51" stroke-width="2"/>
+      <path d="M-54 9Q-60-11-48-31Q-54-14-50-4Z" fill="#ffeaff"/>
+      <path d="M-47 2Q-54-29-33-56Q-32-45-22-37Q-41-22-47 2Z" fill="url(#steel)" stroke="#270f57" stroke-width="2"/>
+      <path d="M-47-8Q-50-28-34-50Q-34-44-28-38Z" fill="url(#amethyst)"/>
+      <path d="M-47-8Q-50-28-34-50Q-44-25-47-8Z" fill="#fff4ff"/>
+      <path d="M-41 11Q-49 3-59-5Q-55 25-38 35L-27 42Q-30 25-41 11Z" fill="url(#steel)" stroke="#25114a" stroke-width="1.6"/>
+      <path d="M-56 0Q-51 22-37 31L-44 12Z" fill="url(#amethyst)"/>
+      <path d="M-56 0Q-51 22-37 31L-48 14Z" fill="#f7c1ff"/>
+    </g>
+    <g id="wing" stroke-linejoin="round">
+      <path d="M-39-18Q-57-10-59-44Q-49-35-30-38L-23-30Z" stroke="#230e42" stroke-width="2.5"/>
+      <path d="M-56-39Q-47-32-34-35L-41-23Q-52-23-56-39Z" fill="currentColor"/>
+      <path d="M-56-39Q-51-29-41-27L-41-23Q-52-23-56-39Z" fill="#fff" opacity=".55"/>
+      <path d="M-44-12Q-56-13-59-23L-53-7-44 2Z" stroke="#230e42" stroke-width="1.6"/>
+      <path d="M-45 0Q-54 0-58-7Q-57 12-46 17Z" stroke="#230e42" stroke-width="1.6"/>
+    </g>
+    <g id="wings">
+      <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+    </g>
+    <g id="fire">
+      <path d="M-47 9Q-53 15-58 12Q-58 31-35 36Q-39 27-47 9Z" fill="url(#gold)" stroke="#401331" stroke-width="2"/>
+      <path d="M-55 17Q-48 18-46 14L-40 32Q-51 27-55 17Z" fill="url(#ruby)"/>
+      <path d="M-36 32Q-43 35-52 31Q-43 48-20 46Z" fill="url(#gold)" stroke="#471632" stroke-width="1.5"/>
+      <path d="M-48 34Q-40 37-33 33L-26 43Q-41 41-48 34Z" fill="url(#ruby)"/>
+    </g>
+    <g id="jewel" stroke-linejoin="round">
+      <path d="M0-59 10-47 0-39-10-47Z" fill="url(#gold)" stroke="#451533" stroke-width="1.8"/>
+      <path d="M0-55 6-47 0-42-6-47Z" fill="url(#ruby)" stroke="#982046"/>
+      <path d="M0-55 0-48-6-47Z" fill="#ffdab8"/>
+      <path d="M0-48 6-47 0-42Z" fill="#a00050"/>
+    </g>
+    <path id="spark" class="engraved" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="white"/>
+  </defs>
+
+  <!-- Placement -->
+  <g transform="translate(60 60)">
+    <circle r="48" fill="#1f293b" stroke="#111827" stroke-width="3"/>
+    <circle r="46" fill="url(#bowl)" stroke="#8190a7" stroke-width="2" stroke-dasharray="8 4"/>
+  </g>
+  <!-- Bronze: turned copper -->
+  <g transform="translate(180 60)">
+    <use href="#cup" fill="url(#copper)" color="#643c34"/>
+    <circle r="48" stroke="#552517" fill="none" stroke-opacity=".6"/>
+  </g>
+  <!-- Silver: milled steel and four polished rivets -->
+  <g transform="translate(300 60)">
+    <use href="#cup" fill="url(#steel)" color="#35476a"/>
+    <circle class="engraved" r="47.5" stroke="#f7ffff" stroke-width="2" stroke-dasharray="1.2 3" fill="none"/>
+    <use href="#cross" fill="url(#steel)"/>
+  </g>
+  <!-- Gold: laurel branches and a sunstone -->
+  <g transform="translate(420 60)">
+    <use href="#cup" fill="url(#gold)" color="#593d30"/>
+    <path d="M-51 4A51 51 0 0 0 51 4" stroke="url(#gold)" stroke-width="2" fill="none"/>
+    <use href="#laurel" fill="url(#gold)"/><use href="#laurel" transform="scale(-1 1)" fill="url(#gold)"/>
+    <use href="#stud" transform="rotate(180)" fill="url(#gold)"/>
+    <path d="M0-57 10-48 0-41-10-48Z" fill="url(#gold)" stroke="#603311" stroke-width="1.6"/>
+    <path d="M0-54 6-48 0-44-6-48Z" fill="#ff8813"/><path d="M0-54-6-48H0Z" fill="#fff7c6"/>
+    <use href="#spark" x="-36" y="-32"/>
+  </g>
+  <!-- Platinum: four stepped platinum settings with cut teal inlays -->
+  <g transform="translate(540 60) scale(.98)">
+    <path d="M-22-51H22L51-22V22L22 51H-22L-51 22V-22Z" fill="url(#steel)" stroke="#0e2334" stroke-width="2.5"/>
+    <use href="#cup" fill="url(#mint)" color="#06575e"/>
+    <use href="#cross" transform="rotate(45)" fill="url(#steel)"/>
+    <use href="#socket"/><use href="#socket" transform="rotate(90)"/>
+    <use href="#socket" transform="rotate(180)"/><use href="#socket" transform="rotate(270)"/>
+    <use href="#spark" x="-33" y="-35"/>
+  </g>
+  <!-- Diamond: split sapphire facets and an eight-point ice halo -->
+  <g transform="translate(660 60) scale(.96)">
+    <path d="M-11-46-23-53-25-41-42-42-42-25-53-23-46-11-59 0-46 11-53 23-42 25-42 42-25 42-23 53-11 46 0 59 11 46 23 53 25 42 42 42 42 25 53 23 46 11 59 0 46-11 53-23 42-25 42-42 25-42 23-53 11-46 0-59Z" fill="url(#ice)" stroke="#191c54" stroke-width="2" stroke-linejoin="round"/>
+    <use href="#cup" fill="url(#steel)" color="#163e88"/>
+    <circle r="46.5" fill="none" stroke="url(#ice)" stroke-width="5"/>
+    <use href="#points" fill="url(#ice)"/>
+    <use href="#points" transform="rotate(45) scale(.98)" fill="url(#ice)"/>
+    <use href="#spark" x="-34" y="-36"/><use href="#spark" x="36" y="32"/>
+  </g>
+  <!-- Master: a winged amethyst diadem -->
+  <g transform="translate(780 60) scale(.96)">
+    <use href="#cup" fill="url(#amethyst)" color="#431766"/>
+    <circle r="48" stroke="url(#steel)" stroke-width="1.7" fill="none"/>
+    <use href="#plume"/><use href="#plume" transform="scale(-1 1)"/>
+    <path d="M-45 19Q-36 54 0 55Q36 54 45 19Q28 44 0 47Q-28 44-45 19Z" fill="url(#amethyst)" stroke="#3d1962" stroke-width="2"/>
+    <path class="engraved" d="M-40 28Q0 78 40 28Q0 72-40 28Z" fill="#efcdff"/>
+    <use href="#stud" transform="rotate(-25)" fill="url(#steel)"/>
+    <use href="#stud" transform="rotate(25)" fill="url(#steel)"/>
+    <use href="#stud" transform="rotate(-150)" fill="url(#steel)"/>
+    <use href="#stud" transform="rotate(150)" fill="url(#steel)"/>
+    <use href="#points" fill="url(#amethyst)"/>
+    <use href="#spark" x="-37" y="-39"/><use href="#spark" x="25" y="42"/>
+  </g>
+  <!-- Challenger: gold sun crown, ruby cabochons and sweeping red enamel wings -->
+  <g transform="translate(900 60) scale(.96)">
+    <use href="#wings" fill="url(#gold)" color="#fa2866"/>
+    <use href="#fire"/><use href="#fire" transform="scale(-1 1)"/>
+    <use href="#cup" fill="url(#gold)" color="#740e44"/>
+    <circle r="47" fill="none" stroke="url(#ruby)" stroke-width="3"/>
+    <use href="#cross" transform="rotate(45)" fill="url(#gold)"/>
+    <path d="M-38-31-40-53-19-42-23-56 0-46 23-56 19-42 40-53 38-31Q0-55-38-31Z" fill="url(#gold)" stroke="#4b142e" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-36-47-24-40-35-36ZM36-47 24-40 35-36Z" fill="url(#ruby)"/>
+    <use href="#jewel"/><use href="#jewel" transform="rotate(90)"/>
+    <use href="#jewel" transform="rotate(180)"/><use href="#jewel" transform="rotate(270)"/>
+    <use href="#stud" transform="rotate(160)" fill="url(#gold)"/>
+    <use href="#stud" transform="rotate(200)" fill="url(#gold)"/>
+    <use href="#spark" x="-38" y="-45"/><use href="#spark" x="38" y="-41"/>
+    <use href="#spark" x="48" y="18"/><use href="#spark" x="-17" y="46"/>
+  </g>
+</svg>

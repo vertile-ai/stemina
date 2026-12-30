@@ -1,0 +1,24 @@
+{
+  "name": "@app/content-ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./periodic-table": "./src/periodic/table.ts",
+    "./ce": "./src/ce.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@app/shared": "workspace:*",
+    "katex": "catalog:",
+    "marked": "catalog:",
+    "marked-katex-extension": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

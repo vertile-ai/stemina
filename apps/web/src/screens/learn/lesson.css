@@ -1,0 +1,15 @@
+/* Lesson studio: the shift arrow nudges sideways, as on the Lesson board. */
+@keyframes lesson-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-nudge {
+    animation: lesson-nudge 1.2s ease-in-out infinite;
+  }
+}

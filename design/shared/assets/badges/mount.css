@@ -1,0 +1,25 @@
+/* The first tile is the plain placement disc. The next seven follow the Arena ladder. */
+.badge-mount {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 1;
+  flex: none;
+  background: url('./mount.svg') calc(var(--tile, 0) * 100% / 7) center / 800% 100% no-repeat;
+}
+
+.badge-mount[data-mount='Bronze' i] { --tile: 1; }
+.badge-mount[data-mount='Silver' i] { --tile: 2; }
+.badge-mount[data-mount='Gold' i] { --tile: 3; }
+.badge-mount[data-mount='Platinum' i] { --tile: 4; }
+.badge-mount:is([data-mount='Diamond' i], [data-mount='Aether']) { --tile: 5; }
+.badge-mount[data-mount='Master' i] { --tile: 6; }
+.badge-mount:is([data-mount='Challenger' i], [data-mount='Sovereign']) { --tile: 7; }
+
+/* Keep the subject core and frame aligned and the crest inside the ornaments. */
+.badge-mount > img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scale: .85;
+}

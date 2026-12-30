@@ -1,0 +1,17 @@
+/* Materials of the notices (Notice.tsx). They are objects with fixed colours, so each also sets data-stage for the text
+   and buttons on it; the phone uses the same colours from ../../motion/notices.ts. */
+/* The island's Close pill is drawn by islandKey (notices.ts); its word is dark green on it. */
+.ui-island-key { color:rgb(8 44 26); }
+.ui-island-dot { background:radial-gradient(circle at 35% 30%, rgb(210 255 230), rgb(80 220 150) 55%, rgb(20 140 90)); box-shadow:0 0 10px rgb(80 220 150 / .8); }
+.ui-sheet {
+  background:linear-gradient(rgb(255 255 255), rgb(244 245 248));
+  box-shadow:inset 0 1px 0 rgb(255 255 255), 0 -14px 34px rgb(0 0 0 / .28);
+}
+/* The dialog's main key: glossy deep blue, green once the change is done. */
+.ui-key {
+  background:linear-gradient(rgb(70 140 175), rgb(30 92 122) 55%, rgb(18 62 82));
+  color:rgb(255 255 255);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .45), 0 3px 0 rgb(12 44 60), 0 8px 16px -6px rgb(12 44 60 / .6);
+}
+.ui-key:active { transform:translateY(2px); box-shadow:inset 0 1px 0 rgb(255 255 255 / .45), 0 1px 0 rgb(12 44 60); }
+.ui-key[data-done] { background:linear-gradient(rgb(90 205 125), rgb(36 160 80) 55%, rgb(20 112 50)); box-shadow:inset 0 1px 0 rgb(255 255 255 / .45), 0 3px 0 rgb(14 80 36); }

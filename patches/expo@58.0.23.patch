@@ -1,0 +1,19 @@
+diff --git a/build/dom/webview-wrapper.js b/build/dom/webview-wrapper.js
+index 02f713b7592c68e3cb6db2013b2aee0600a602a8..b2afe6d77118e11110e0e8f2ab843f415d401a5e 100644
+--- a/build/dom/webview-wrapper.js
++++ b/build/dom/webview-wrapper.js
+@@ -70,7 +70,14 @@ const RawWebView = /*#__PURE__*/ React.forwardRef((props, ref)=>{
+     // `injectedJavaScriptObject` changes.
+     const initialPropsRef = React.useRef(smartActions);
+     // When the `marshalProps` change, emit them to the webview.
++    // Not on mount: the native view is not attached yet, so the call rejects with "Unable to find the 'DomWebView' view".
++    // The first props arrive with injectedJavaScriptObject, and DOM_READY below sends the latest ones again.
++    const mountedRef = React.useRef(false);
+     React.useEffect(()=>{
++        if (!mountedRef.current) {
++            mountedRef.current = true;
++            return;
++        }
+         emit({
+             type: '$$props',
+             data: smartActions

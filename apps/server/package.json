@@ -1,0 +1,46 @@
+{
+  "name": "server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "seed": "tsx --env-file=.env src/seed.ts",
+    "typecheck": "tsc -p .",
+    "content:load": "tsx --env-file=.env src/content/load.ts",
+    "content:check": "tsx src/content/check.ts",
+    "db:push": "drizzle-kit push",
+    "test": "tsx --test test/*.test.ts",
+    "build": "esbuild src/app.ts --bundle --platform=node --format=esm --target=node24 --packages=external --alias:@app/shared=../../packages/shared/src/index.ts --outfile=dist/app.mjs && mkdir -p dist/prompts && cp -R src/ai/prompts/. dist/prompts/"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.111",
+    "@ai-sdk/openai-compatible": "^3.0.96",
+    "@app/content": "workspace:*",
+    "@app/shared": "workspace:*",
+    "@better-auth/core": "1.6.23",
+    "@hono/node-server": "1.19.13",
+    "@openfeature/ofrep-provider": "0.2.5",
+    "@openfeature/server-sdk": "1.23.0",
+    "ai": "^7.0.184",
+    "better-auth": "1.6.23",
+    "drizzle-orm": "0.45.2",
+    "hono": "4.12.29",
+    "jose": "6.2.15",
+    "nodemailer": "10.6.3",
+    "postgres": "3.4.7",
+    "resend": "^6.41.0",
+    "ts-fsrs": "catalog:",
+    "tsx": "4.21.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "drizzle-kit": "0.31.4",
+    "esbuild": "0.27.7",
+    "katex": "catalog:",
+    "typescript": "catalog:"
+  }
+}

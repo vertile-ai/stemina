@@ -1,0 +1,70 @@
+/* Macey patient: the phone sign-in sheet, ported from Macey's former hosted pages (macey server/src/pages.ts).
+   Light only. Overrides globals.css inside [data-theme=macey-patient]; chrome in app/shell.tsx. */
+html:has(.shell[data-theme='macey-patient']) { color-scheme: light; }
+body:has(.shell[data-theme='macey-patient']) { display: block; place-items: normal; padding: 0; background: #fff5f8; }
+
+[data-theme='macey-patient'] {
+  --pink: #d6286a; --pink-ink: #b31b55; --pink-soft: #ffe4ee;
+  --plum: #2a0f20; --ground: #fff5f8; --line: #f1d8e3; --text: #24121c; --muted: #74546a; --bad: #a4161a; --good: #1d6b43;
+  --bg: var(--ground); --card: #fff; --accent: var(--pink); --accent-text: #fff;
+  color-scheme: light;
+  min-height: 100dvh; display: flex; flex-direction: column; justify-content: center;
+  padding: 32px 22px max(16px, env(safe-area-inset-bottom));
+  background: var(--ground); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+}
+[data-theme='macey-patient'] ::selection { background: var(--pink-soft); color: var(--plum); }
+[data-theme='macey-patient'] .blobs { position: fixed; inset: 0 0 auto 0; width: 100%; max-width: 520px; margin: 0 auto; pointer-events: none; overflow: visible; }
+/* Auto margins centre the form in the space above the Powered by line, which stays at the bottom of the screen. */
+[data-theme='macey-patient'] main { position: relative; width: 100%; max-width: 400px; margin: auto; display: flex; flex-direction: column; gap: 26px; }
+[data-theme='macey-patient'] .logo { display: block; width: 72px; align-self: center; margin-bottom: -8px; }
+[data-theme='macey-patient'] main > h1,
+[data-theme='macey-patient'] main > .muted,
+[data-theme='macey-patient'] .heading { text-align: center; }
+[data-theme='macey-patient'] .heading { align-items: center; gap: 6px; }
+[data-theme='macey-patient'] h1 { margin: 0; font: 800 30px/1.1 var(--font-manrope), sans-serif; letter-spacing: -0.02em; color: var(--plum); }
+[data-theme='macey-patient'] .muted { color: var(--muted); font-size: 15px; text-wrap: balance; }
+
+/* A card holding a form is only a column: the form itself is the white card. Any other card is white. */
+[data-theme='macey-patient'] .card { padding: 0; border: none; border-radius: 0; background: none; gap: 16px; }
+[data-theme='macey-patient'] form,
+[data-theme='macey-patient'] .card:not(:has(form)) {
+  display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 28px; background: #fff;
+  box-shadow: 0 1px 2px rgba(69, 25, 58, 0.06), 0 12px 28px -16px rgba(69, 25, 58, 0.35);
+}
+[data-theme='macey-patient'] label { gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+[data-theme='macey-patient'] input {
+  width: 100%; height: 50px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff;
+  font: 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--text); caret-color: var(--pink);
+}
+[data-theme='macey-patient'] input:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink-soft); }
+[data-theme='macey-patient'] .hint { color: var(--muted); }
+
+[data-theme='macey-patient'] button,
+[data-theme='macey-patient'] a.button {
+  display: block; margin-top: 4px; min-height: 52px; padding: 14px 20px; line-height: 24px; text-align: center;
+  border: none; border-radius: 999px; background: linear-gradient(160deg, #e5407a, #d6286a);
+  color: #fff; font: 800 16px/24px var(--font-manrope), sans-serif; text-decoration: none; cursor: pointer;
+  box-shadow: 0 10px 20px -12px rgba(214, 40, 106, 0.9);
+}
+[data-theme='macey-patient'] button svg { margin-right: 10px; vertical-align: -3px; }
+[data-theme='macey-patient'] button:disabled { background: #ebcbd8; box-shadow: none; opacity: 1; cursor: progress; }
+[data-theme='macey-patient'] button.secondary { margin-top: 0; border: 1.5px solid var(--line); background: #fff; color: var(--plum); font-weight: 700; box-shadow: none; }
+[data-theme='macey-patient'] button.secondary:disabled { color: var(--muted); }
+[data-theme='macey-patient'] button:focus-visible,
+[data-theme='macey-patient'] a:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+
+[data-theme='macey-patient'] .divider { margin: 0; color: var(--muted); font-size: 14px; }
+[data-theme='macey-patient'] .error { color: var(--bad); font-size: 14px; text-align: center; }
+[data-theme='macey-patient'] .error:empty { display: none; }
+[data-theme='macey-patient'] .notice { color: var(--good); text-align: center; }
+[data-theme='macey-patient'] .card > .muted { text-align: center; }
+[data-theme='macey-patient'] .links { flex-direction: column; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); }
+[data-theme='macey-patient'] a { color: var(--pink-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+[data-theme='macey-patient'] .card > a:not(.button) { align-self: center; }
+
+[data-theme='macey-patient'] .powered {
+  position: relative; flex: none; display: flex; align-self: center; align-items: center; gap: 8px; min-height: 32px; margin-top: 24px;
+  font-size: 11px; font-weight: 400; color: var(--muted); text-decoration: none;
+}
+[data-theme='macey-patient'] .powered svg { height: 10px; width: auto; }

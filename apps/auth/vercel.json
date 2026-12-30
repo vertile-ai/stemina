@@ -1,0 +1,18 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "**": false
+    }
+  },
+  "regions": [
+    "syd1"
+  ],
+  "redirects": [
+    {
+      "source": "/brands/:file(stemina-classes-(?:student|teacher|parent)-(?:light|dark)\\.(?:svg|png))",
+      "destination": "https://stemina-classes.vercel.app/brands/:file",
+      "permanent": true
+    }
+  ]
+}

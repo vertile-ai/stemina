@@ -1,0 +1,10 @@
+{
+  "name": "classes-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "marked": "catalog:",
+    "nodemailer": "10.6.3",
+    "postgres": "3.4.7"
+  }
+}

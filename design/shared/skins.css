@@ -1,0 +1,111 @@
+/* Shared by Play and the public site. Only scene layout is app-specific. */
+/* Colours of the light theme and the skins: generated from packages/ui/src/tokens.ts. */
+@import '../../packages/ui/src/looks.css';
+
+/* Keep the pixel artwork intact. Each decoration uses the same 720:146 letter box,
+   with extra room above and at the sides without moving the navigation. */
+.skin-wordmark {
+  position: relative;
+  display: block;
+  aspect-ratio: 720 / 146;
+  max-width: 100%;
+}
+.skin-wordmark img { width: 100%; height: 100%; object-fit: contain; }
+[data-skin] .skin-wordmark::after {
+  content: '';
+  position: absolute;
+  inset: -50% -5% 0;
+  background: var(--wordmark-decoration) center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Keep learning content in Geist and reserve the game face for display text. */
+@font-face {
+  font-family: 'Lilita One';
+  src: url('../../apps/web/src/fonts/lilita-one.woff2') format('woff2');
+  font-display: swap;
+}
+html[data-skin] {
+  color-scheme: light;
+  --font-display: 'Lilita One', 'Geist Variable', sans-serif;
+}
+html[data-skin='island'] {
+  --wordmark-decoration: url('./assets/stemina-wordmark/island.svg');
+  --radius-12: 15px;
+  --radius-16: 23px;
+  --island-lift: 0 4px 0 #87b9dc, 0 10px 24px #0a3e7724;
+}
+
+[data-preview='island'] {
+  --skin-cover: url('../../apps/web/public/assets/island/sunrail.webp');
+  --skin-banner: url('../../apps/web/public/assets/island/coast.webp');
+}
+
+html[data-skin='christmas'] {
+  --wordmark-decoration: url('./assets/christmas/wordmark.svg');
+  --beach: url('./assets/christmas/play.webp');
+  --pool: url('./assets/christmas/pool.webp');
+  --pool-calm: url('./assets/christmas/pool-calm.webp');
+  --pool-calm-phone: url('./assets/christmas/pool-calm-phone.webp');
+  /* Study and quiz screens: lights and baubles along the top, then the picture pales so the content stays in front. */
+  --study-wash: linear-gradient(#fff9e500 5rem, #fff9e580 11rem, #fff9e5a6 24rem, var(--color-bg) 40rem), var(--pool-calm) center top / max(100%, 64rem) auto no-repeat, var(--color-bg);
+  --duel: url('./assets/christmas/duel.webp');
+  --radius-12: 14px;
+  --radius-16: 20px;
+  --beach-lift: 0 4px 0 #006b613d, 0 10px 28px #033c4521;
+}
+[data-preview='christmas'], html[data-skin='christmas'] {
+  --skin-cover: url('./assets/christmas/pool-party.webp');
+  --skin-banner: url('./assets/christmas/pool.webp');
+  --skin-lights: url('./assets/christmas/play.webp');
+}
+/* The striped ends of the waterslide frame the label. Keep feedback, disabled and quiet controls plain. */
+html[data-skin='christmas'] :is(.ui-press, .shadow-press).bg-brand:not(:disabled, .rounded-pill) {
+  --stripe: repeating-linear-gradient(135deg, #fff5ce 0 5px, transparent 5px 12px);
+  background-image: linear-gradient(#ffffff38, transparent 45%, #79041a30), var(--stripe), var(--stripe);
+  background-size: 100% 100%, .6rem 100%, .6rem 100%;
+  background-position: center, left, right;
+  background-repeat: no-repeat;
+}
+html[data-skin='christmas'] :is(a,button).bg-brand.rounded-pill:not(:disabled) {
+  background-image: linear-gradient(#ffffff35, transparent 50%, #79041a36);
+}
+.christmas-beach {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--beach) center 92% / cover no-repeat;
+  mask-image: linear-gradient(black 88%, transparent);
+}
+.christmas-beach video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 92%;
+}
+@media (max-width: 640px) {
+  html[data-skin='christmas'] {
+    --study-wash: linear-gradient(#fff9e500 5rem, #fff9e580 9rem, #fff9e5b3 24rem, var(--color-bg) 40rem), var(--pool-calm-phone) center top / 100% auto no-repeat, var(--color-bg);
+  }
+}
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .christmas-beach video { display: none; }
+}
+/* On narrow screens the scene has its own space above the composer. */
+@media (max-width: 900px) {
+  html[data-skin='christmas'] .home-hero .christmas-beach { background: var(--skin-cover) center / cover no-repeat; }
+  html[data-skin='christmas'] :is(.home-hero, .dashboard-hero) .christmas-beach {
+    aspect-ratio: 2.2;
+  }
+}
+[data-skin='christmas'] :is(.home-hero h1, #ask-h) {
+  color: #fffef3;
+  -webkit-text-stroke: .13em #00564f;
+  paint-order: stroke fill;
+  text-shadow: 0 .085em #00564f, 0 .18em .25em #044a5940;
+  letter-spacing: 0;
+  font-weight: 400;
+}

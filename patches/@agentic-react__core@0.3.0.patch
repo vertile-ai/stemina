@@ -1,0 +1,43 @@
+diff --git a/dist/core/tools/track_wasted_render.js b/dist/core/tools/track_wasted_render.js
+index b281520f8995b77e12cb023ee7f30eacd42dfd13..e35b568c1d729ab9b60c388c735c2743be9ce76b 100644
+--- a/dist/core/tools/track_wasted_render.js
++++ b/dist/core/tools/track_wasted_render.js
+@@ -116,14 +116,15 @@ function serializeFiberProps(props, options = {}) {
+         }
+         return serializedArray;
+     }
+-    // Handle React elements
+-    if (props.$$typeof === Symbol.for('react.element')) {
++    // Handle React elements (React 19 elements are 'react.transitional.element'; their enumerable `_owner` is a fiber)
++    if (props.$$typeof === Symbol.for('react.element') || props.$$typeof === Symbol.for('react.transitional.element')) {
+         return {
+             type: typeof props.type === 'function'
+                 ? props.type.name || 'FunctionComponent'
+                 : props.type,
+             key: props.key,
+-            ref: props.ref ? '[Ref]' : null,
++            // React 19 moved ref into props; reading element.ref logs "Accessing element.ref was removed in React 19".
++            ref: (props.$$typeof === Symbol.for('react.transitional.element') ? props.props && props.props.ref : props.ref) ? '[Ref]' : null,
+             props: serializeFiberProps(props.props, {
+                 visited,
+                 maxDepth,
+@@ -131,15 +132,10 @@ function serializeFiberProps(props, options = {}) {
+             }),
+         };
+     }
+-    // Handle other Fiber nodes
+-    if (Object.getPrototypeOf(props).constructor.name === 'FiberNode') {
+-        for (const key in props.memoizedProps) {
+-            props.memoizedProps[key] = serializeFiberProps(props.memoizedProps[key], {
+-                visited,
+-                maxDepth,
+-                currentDepth: currentDepth + 1,
+-            });
+-        }
++    // Fiber nodes: never walk or rewrite them. Writing into a live fiber's memoizedProps corrupts the React tree
++    // (whole subtrees render as "[Circular Reference]").
++    if (Object.getPrototypeOf(props) && Object.getPrototypeOf(props).constructor && Object.getPrototypeOf(props).constructor.name === 'FiberNode') {
++        return '[Fiber]';
+     }
+     // Handle regular objects
+     const serializedObject = {};

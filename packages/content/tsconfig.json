@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src", "courses", "packs", "topics.ts", "curriculum.ts", "orders.ts", "classes-topics.ts"]
+}

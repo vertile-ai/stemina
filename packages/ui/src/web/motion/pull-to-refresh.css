@@ -1,0 +1,7 @@
+/* The list lies on the scene like a sheet of paper: rounded top, a soft shadow cast up onto the scene. */
+.ui-pull-list { border-radius:16px 16px 0 0; box-shadow:0 -6px 16px rgb(0 0 0/.16); }
+.ui-pull-hint .ms { transition:rotate .2s cubic-bezier(.3,1.6,.5,1); }
+/* Ready: the arrow turns over and the hint takes the ink colour, so the change does not rest on colour alone. */
+.ui-pull-hint[data-armed] { color:var(--color-ink); }
+.ui-pull-hint[data-armed] .ms { rotate:180deg; }
+.ui-pull-list { scrollbar-width:thin; scrollbar-color:rgb(128 128 128/.35) transparent; }

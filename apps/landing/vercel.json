@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "main": true, "**": false } },
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "stemina.guru" }], "destination": "https://stemina.com.au/:path*", "permanent": true },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.stemina.guru" }], "destination": "https://stemina.com.au/:path*", "permanent": true },
+    { "source": "/learn/:path*", "destination": "/tools/topics/:path*", "permanent": true },
+    { "source": "/:state(nsw|vic|qld|wa|tas|act)", "destination": "/tools/atar-calculator/:state", "permanent": true },
+    { "source": "/:state(nsw|vic|qld|wa|tas|act)/", "destination": "/tools/atar-calculator/:state", "permanent": true },
+    { "source": "/sace", "destination": "/tools/atar-calculator/sa", "permanent": true },
+    { "source": "/sace/", "destination": "/tools/atar-calculator/sa", "permanent": true },
+    { "source": "/tools", "destination": "/tools/atar-calculator", "permanent": true },
+    { "source": "/tools/", "destination": "/tools/atar-calculator", "permanent": true },
+    { "source": "/:page(terms|privacy|accessibility)", "destination": "/:page/", "permanent": true },
+    { "source": "/:path((?!(?:terms|privacy|accessibility)/$).+)/", "destination": "/:path", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/api/skins", "destination": "https://api.stemina.com.au/api/skins" },
+    { "source": "/api/enrolment", "destination": "https://api.stemina.com.au/api/enrolment" },
+    { "source": "/email/:page(unsubscribe|preferences)", "destination": "https://api.stemina.com.au/api/email/:page" },
+    {
+      "source": "/tools/atar-calculator",
+      "destination": "/tools/atar-calculator/nsw/index.html"
+    },
+    {
+      "source": "/tools/topics/:area(mathematics|physics|chemistry|biology)",
+      "destination": "/tools/topics/index.html"
+    }
+  ],
+  "framework": "vite",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist"
+}

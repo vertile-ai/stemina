@@ -1,0 +1,610 @@
+/*
+ * Design tokens and Tailwind utilities for the landing site (stemina.guru).
+ *
+ * Every colour, type size, radius and font is defined here, once. Tailwind's default palette and type scale are
+ * switched off, and scripts/check-design.mjs fails the build on hex colours and arbitrary values outside this file.
+ * Newsreader Variable carries editorial display headings; Public Sans Variable carries body copy, forms and tabular data.
+ *
+ * Dark is the default. Light and release palettes come from Play. Public tools use their own page, chart
+ * and form tokens. The .game scope uses the display and body faces from src/home/Home.tsx.
+ */
+@import 'tailwindcss';
+@import '../../../design/shared/assets/badges/mount.css';
+@import '../../../design/shared/skins.css';
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/newsreader';
+/* The content renderers (Rich, Figure) used by the /tools/topics pages. */
+@source '../../../packages/content-ui/src';
+
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --spacing: 4px;
+
+  --color-navy: oklch(27% 0.07 255); /* top bar, title band, footer, selected tab */
+  --color-navy-line: oklch(42% 0.07 255); /* rule under the top bar and hero dividers */
+  --color-on-navy: oklch(98% 0.005 250); /* text on navy */
+  --color-on-navy-2: oklch(82% 0.03 250); /* quiet text on navy */
+  --color-paper: oklch(99.2% 0.003 250); /* page and panels */
+  --color-wash: oklch(96.3% 0.009 250); /* alternate section band, table heads */
+  --color-ink: oklch(22% 0.03 255); /* primary text, strong rules */
+  --color-ink-2: oklch(40% 0.03 255); /* body text */
+  --color-muted: oklch(54% 0.02 255); /* hints, units, axis labels */
+  --color-line: oklch(89% 0.012 250); /* borders */
+  --color-line-2: oklch(94% 0.008 250); /* row rules, chart grid */
+  --color-accent: oklch(82% 0.15 82); /* amber: main action, brand accent */
+  --color-accent-wash: oklch(96% 0.05 90); /* result panel, current-year column */
+  --color-on-accent: oklch(28% 0.05 80); /* text on amber */
+  --color-good: oklch(48% 0.12 152); /* published, counted */
+  --color-good-wash: oklch(95% 0.04 152);
+  --color-bad: oklch(50% 0.17 28); /* not published, errors */
+  --color-bad-wash: oklch(96% 0.03 28);
+  --color-focus: oklch(60% 0.2 262); /* focus ring */
+  /* chart series, in order */
+  --color-s1: oklch(52% 0.18 262);
+  --color-s2: oklch(50% 0.18 330);
+  --color-s3: oklch(52% 0.13 160);
+  --color-s4: oklch(60% 0.17 42);
+  --color-s5: oklch(58% 0.11 95);
+  --color-s6: oklch(45% 0.1 210);
+  --color-s1-wash: oklch(94% 0.03 262); /* "first 60" and primary-four chips */
+  /* Home page (the Play boards' dark :root). */
+  --color-bg: #131418; /* home page background, chat bubbles, option fill */
+  --color-inset: #0e0f12; /* the hero chat box's hard shadow */
+  --color-surface: #1c1d22; /* cards */
+  --color-selected: #2b1d17; /* Ask Mina panel, your leaderboard row */
+  --color-track: #2a2b31; /* section rules, row rules, timer track, grid background */
+  --color-line-strong: #4a4c57; /* secondary button and hero chat box borders */
+  --color-brand: #ff7a45; /* primary buttons, Gold bar */
+  --color-brand-shadow: #c2521f; /* the 4px "pressable" shadow under brand buttons */
+  --color-on-brand: #2a0d02; /* text on brand, marked option keys */
+  --color-brand-ink: #ff8a5b; /* eyebrows, highlighted words, links, focus ring */
+  --color-streak: #ffc23d; /* XP, timer fill, perk icons */
+  --color-success: #4fd68a; /* correct answer, finished quests, unlocked badges */
+  --color-weak: #ff5c7a; /* wrong answer */
+  --color-glow-warm: rgb(255 122 69 / 0.22); /* home hero: brand glow behind the chat box (.hero-glow) */
+  --color-glow-cool: rgb(124 92 255 / 0.18); /* home hero: the glow's cooler second light */
+  --color-art-maths: #6ea8ff; /* home hero backdrop scenes, one colour per subject (HeroBackdrop.tsx) */
+  --color-art-physics: #c6a6ff;
+  --color-art-chemistry: #3fd6c6;
+  --color-art-biology: #7bdc5a;
+  --color-atom-n-2: #3b6fe0; /* /tools/topics figures: the "cold" tone (packages/content-ui Figure), as in apps/web */
+
+  --text-xs: 0.75rem; /* 12px · table heads, units */
+  --text-sm: 0.875rem; /* 14px · fine print, chips, tables */
+  --text-base: 1rem; /* 16px · body copy */
+  --text-md: 1.0625rem; /* 17px · lead copy, FAQ questions */
+  --text-lg: 1.25rem; /* 20px · card and tile headings */
+  --text-xl: 1.75rem; /* 28px · section headings */
+  --text-2xl: 2.125rem; /* 34px · hero title on phones, big stats */
+  --text-3xl: 3rem; /* 48px · hero title */
+  --text-big: 4.25rem; /* 68px · the ATAR */
+  --text-big-sm: 3.25rem; /* 52px · the ATAR on phones */
+  /* Home page sizes the scale above does not have (named by pixels, as in apps/web) */
+  --text-13: 0.8125rem; /* 13px · option keys, leaderboard positions, chips, badge rewards */
+  --text-15: 0.9375rem; /* 15px · answer options, card copy */
+  --text-18: 1.125rem; /* 18px · question, card headings, quest XP */
+  --text-19: 1.1875rem; /* 19px · section copy */
+  --text-32: 2rem; /* 32px · VS */
+  --text-40: 2.5rem; /* 40px · hero title on phones */
+  --text-52: 3.25rem; /* 52px · XP total */
+  --text-56: 3.5rem; /* 56px · hero title */
+  /* /tools/topics pages and the content renderers (packages/content-ui rich.css uses --text-14 and --text-16) */
+  --text-14: 0.875rem; /* 14px · lesson notes, tables, sidebar rows */
+  --text-16: 1rem; /* 16px · lesson body on phones, options */
+  --text-22: 1.375rem; /* 22px · lesson section headings */
+
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  /* Home page radii (named by pixels, as in apps/web) */
+  --radius-4: 4px; /* ladder bar tops, chat bubble tails */
+  --radius-8: 8px; /* option keys, state chips */
+  --radius-10: 10px; /* leaderboard rows */
+  --radius-12: 12px; /* buttons, options, chat bubbles, input */
+  --radius-16: 16px; /* cards */
+
+  --shadow-press: 0 4px 0 var(--color-brand-shadow); /* home page brand buttons */
+  --shadow-card: 8px 8px 0 var(--color-inset); /* home page hero chat box */
+
+  --breakpoint-tablet: 601px; /* home page: above the board's 600px phone layout */
+  --breakpoint-wide: 901px; /* home page: two-column sections, above the board's 900px break */
+  --breakpoint-desk: 1101px; /* /tools/topics lesson page: unit sidebar and rail beside the lesson, above the board's 1100px break */
+
+  --tracking-display: -0.02em; /* home page headings and numbers */
+  --tracking-label: 0.06em; /* home page uppercase eyebrows */
+
+  --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', Georgia, serif;
+}
+
+/* The home page's scope, in the base layer so utilities on the same element still win. */
+@layer base {
+  html:not([data-skin]) .game {
+    --font-display: Unbounded, 'Geist Variable', sans-serif;
+  }
+  .game {
+    --color-focus: var(--color-brand-ink);
+    --font-sans: 'Geist Variable', system-ui, sans-serif;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-bg);
+    line-height: normal;
+    font-variant-numeric: normal;
+    -webkit-font-smoothing: auto;
+  }
+  /* Use the game palette for selected text on the home page. */
+  .game ::selection {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+  .game :is(a, button) {
+    transition: transform 0.08s ease;
+  }
+  .game :is(a, button):active {
+    transform: translateY(3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .game :is(a, button) {
+      transition: none;
+    }
+    .game :is(a, button):active {
+      transform: none;
+    }
+  }
+  /* The hero backdrop (home/HeroBackdrop.tsx), as in apps/web/src/theme.css: two blurred lights, then the scene art
+     as a luminance mask over its subject colour. */
+  .hero-glow {
+    background:
+      radial-gradient(closest-side at 38% 55%, var(--color-glow-warm), transparent),
+      radial-gradient(closest-side at 64% 40%, var(--color-glow-cool), transparent);
+    filter: blur(48px);
+  }
+  .hero-scene {
+    mask-image: linear-gradient(to bottom, transparent, black 18%, black 72%, transparent);
+  }
+  [data-theme='light'] .hero-scene-art { opacity: .36; }
+  .hero-scene-art {
+    position: absolute;
+    inset: -3%;
+    mask-image: var(--scene-still);
+    mask-mode: luminance;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    opacity: 0.52;
+  }
+  @media (max-width: 600px) {
+    .hero-scene-art {
+      inset: 6% -13% 31%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scene-art {
+      mask-image: var(--scene-motion);
+    }
+  }
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    scroll-padding-top: 16px;
+  }
+  body {
+    @apply bg-paper font-sans text-base text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+    font-synthesis: none;
+    line-height: 1.55;
+  }
+  ::selection {
+    background: var(--color-accent-wash);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  section[id],
+  div[id] {
+    scroll-margin-top: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Lesson figures and practice controls use the shared content renderer's colour names. */
+.topics {
+  --color-bg: var(--color-wash);
+  --color-surface: var(--color-paper);
+  --color-selected: var(--color-accent-wash);
+  --color-track: var(--color-line);
+  --color-line-strong: var(--color-muted);
+  --color-brand: var(--color-accent);
+  --color-brand-ink: var(--color-ink);
+  --color-on-brand: var(--color-on-accent);
+  --color-streak: var(--color-on-accent);
+  --color-success: var(--color-good);
+  --color-weak: var(--color-bad);
+  --radius-16: var(--radius-sm);
+  --radius-12: var(--radius-sm);
+  --shadow-card: none;
+  --shadow-press: none;
+}
+
+/* Keep site navigation metrics consistent across the home and Tools themes. */
+.site-header-row {
+  font-family: 'Public Sans Variable', system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+/* Each moving place shows the outgoing digit above the incoming one. */
+.enrolment-wheels {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  white-space: pre;
+}
+.enrolment-wheels [data-previous] {
+  position: relative;
+  animation: roll-digit cubic-bezier(.32, 0, .2, 1) both;
+}
+.enrolment-wheels [data-previous]::before {
+  content: attr(data-previous);
+  position: absolute;
+  inset: auto 0 100%;
+}
+@keyframes roll-digit {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* The secondary pages share their paper, chart and form colours across the public site. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: var(--color-surface);
+  --color-wash: var(--color-bg);
+  --color-ink: #f2f2f4;
+  --color-ink-2: #c9cad2;
+  --color-muted: #a3a5b0;
+  --color-line: #373842;
+  --color-line-2: #41434d;
+  --color-accent-wash: #382c19;
+  --color-good: var(--color-success);
+  --color-good-wash: #163628;
+  --color-bad: #ff889c;
+  --color-bad-wash: #421f2b;
+  --color-focus: var(--color-brand-ink);
+  --color-s1: #8abaff;
+  --color-s1-wash: #1e3048;
+  --color-s2: #ef98da;
+  --color-s3: #58d8a6;
+  --color-s4: #ff9969;
+  --color-s5: #eed275;
+  --color-s6: #62d7ed;
+  .bg-accent-wash { --color-on-accent: var(--color-accent); }
+  .topics { --color-streak: var(--color-accent); }
+  .text-navy, .hover\:text-navy:hover { color: var(--color-ink); }
+  /* Keep the element family colours and their dark labels together. */
+  .pt-root {
+    --pt-ink: var(--color-ink);
+    --pt-sub: var(--color-ink-2);
+    --pt-line: var(--color-line-2);
+    --pt-blue: var(--color-s1);
+    :is(.pt-tabs, .pt-detail, .pt-builder, [data-pt="zoom"], .pt-legend button:is(:hover, [aria-pressed=true])) { background: var(--color-wash); }
+    :is(.pt-search, select, .pt-tabs button:is(:hover, [aria-pressed=true])) { background: var(--color-track); }
+    input::placeholder { color: var(--color-muted); }
+    .pt-notice { color: var(--color-bad); }
+    .pt-range, [data-pt="use"] { color: #142f4e; }
+    .pt-cell[aria-pressed=true] { box-shadow: inset 0 0 0 2px #142f4e, 0 0 0 2px var(--color-ink); }
+  }
+}
+
+.site-links [aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+@media (width < 64rem) {
+  .site-links {
+    position: absolute;
+    top: calc(100% + .5rem);
+    right: 0;
+    flex-direction: column;
+    width: min(16rem, 90vw);
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    padding: .5rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-16);
+    box-shadow: 0 12px 36px #070c2240;
+  }
+  .site-links a {
+    min-height: 44px;
+    align-content: center;
+    padding: .5rem .75rem;
+    border-radius: var(--radius-10);
+  }
+  .site-links a:is(:hover, :focus-visible) { background: var(--color-track); }
+  .site-links a:last-child { color: var(--color-brand-ink); }
+  .site-links a:last-child, .site-links .release-description {
+    border-top: 1px solid var(--color-line);
+    border-radius: 0;
+  }
+}
+
+.skin-picker summary::-webkit-details-marker { display: none; }
+.skin-picker summary:hover, .skin-picker[open] summary { text-decoration: underline; text-underline-offset: 4px; }
+.skin-picker[open] summary svg:last-child { transform: rotate(180deg); }
+.skin-options {
+  right: 0;
+  box-shadow: 0 12px 36px #070c2240;
+}
+@media (width < 64rem) {
+  .site-header-row .skin-options { right: auto; left: 50%; transform: translateX(-50%); }
+}
+.skin-swatch { background: var(--skin-cover) 70% center / cover; }
+.skin-swatch[data-preview='dark'] { background: #201e33; color: #d2bbff; border: 1px solid #4a435f; }
+.skin-swatch[data-preview='light'] { background: #fff5e8; color: #aa4800; border: 1px solid #f6c790; }
+
+/* The release spans the viewport, with its controls aligned to the site header. */
+.skin-release {
+  color: white;
+  background: linear-gradient(105deg, #104581 20%, #0e346ff7 46%, #153d8099), var(--skin-banner) center 34% / cover;
+}
+/* Carry each skin's scene to the left screen edge. It ends underneath the opaque part of the cover art. */
+@media (min-width: 1200px) {
+  .skin-release::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% + 512px) 0 0;
+    background: var(--skin-banner) left 47% / max(960px, 50vw) auto;
+  }
+  .skin-release[data-preview='christmas']::before { background-position: left 16%; }
+}
+.release-content {
+  --art-width: clamp(160px, 22vw, 280px);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  min-height: 76px;
+  padding-block: .625rem;
+  padding-left: var(--art-width);
+}
+.release-content::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--art-width);
+  background: var(--skin-cover) 54% 70% / cover;
+  mask-image: linear-gradient(90deg, black 74%, transparent);
+}
+@media (min-width: 1200px) {
+  .release-content::before { mask-image: linear-gradient(90deg, transparent, black 16% 74%, transparent); }
+}
+.skin-release[data-preview='christmas'] {
+  /* The crop follows the string of lights. The scrim keeps the text and links readable over it. */
+  background:
+    linear-gradient(105deg, #004a5e 42%, #004a5ee0 54%, #004a5e80 70%),
+    var(--skin-lights) right 5.5% / max(1200px, 60vw) auto no-repeat;
+  .release-description { color: #d6fff0; }
+  .release-action { color: #073d3b; }
+  .release-content::before { background-position: center 54%; }
+}
+.skin-swatch[data-preview='christmas'] { background-position: 52% 40%; }
+.release-label {
+  font: 700 var(--text-sm)/1 var(--font-sans);
+  text-transform: uppercase;
+  color: #ffdd65;
+  letter-spacing: .06em;
+}
+.release-title { font: 400 1.7rem/1.15 'Lilita One', sans-serif; }
+.release-level { display: none; }
+.skin-release:has(a.release-description) .release-level { display: inline; }
+.release-description { color: #d6ebff; font-size: var(--text-sm); }
+.release-link, .release-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-left: auto;
+  gap: .375rem;
+  min-height: 40px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.release-link { text-decoration: underline; text-underline-offset: 3px; }
+.release-link + .release-action { margin-left: 0; }
+.release-action {
+  border-radius: var(--radius-12);
+  padding: .5rem 1rem;
+  cursor: pointer;
+  color: #102b59;
+  background: #ffdc54;
+  box-shadow: 0 3px 0 #d37710;
+}
+.release-action:hover { background: #ffec90; }
+.skin-release :focus-visible { outline-color: white; }
+@media (min-width: 901px) {
+  .site-links :is(.release-link, .release-description) { display: none; }
+}
+@media (max-width: 600px) {
+  /* The nav is 57px tall. Reserve the space above the 72px one-line composer
+     independently of the banner, suggestions and enrolment counters. */
+  .home-hero h1 {
+    display: flex;
+    align-items: flex-end;
+    min-height: calc(50dvh - 57px - 3.5rem - .75rem - 36px);
+    font-size: min(10vw, var(--text-40));
+    line-height: min(11vw, 3.5rem);
+  }
+}
+@media (max-width: 900px) {
+  /* The announcement overlays the hero's top inset and never reflows the form. */
+  .skin-release { position: absolute; inset-inline: 0; }
+  .release-content {
+    --art-width: min(18vw, 80px);
+    min-height: 40px;
+    padding-block: 0;
+    gap: .25rem;
+  }
+  .release-content::before { background-position: 76% 65%; }
+  .skin-release[data-preview='christmas'] { background-size: auto, 600px auto; }
+  .release-title { font-size: min(5vw, var(--text-19)); }
+  .release-content :is(.release-label, .release-link, .release-description) { display: none; }
+  .skin-release .release-content .release-action {
+    margin-left: auto;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #ffec90;
+    font-size: var(--text-13);
+  }
+  .site-links :is(.release-link, .release-description) {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    margin: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+html[data-skin] {
+  --color-paper: var(--color-surface);
+  --color-wash: var(--color-bg);
+  .game :is(h1, h2, .font-display) { font-weight: 400; letter-spacing: 0; }
+}
+html[data-skin='christmas'] {
+  --color-navy: #024a46;
+  --color-navy-line: #1e7368;
+  --color-accent: #ffda5d;
+  --color-on-accent: #073d3b;
+  .arena-duel {
+    background: var(--pool) center 55% / cover;
+    border-radius: var(--radius-16);
+    padding: 1rem .5rem;
+    gap: .5rem;
+    > img { min-width: 0; filter: drop-shadow(0 4px 4px #00382f59); }
+    > span {
+      color: #fff8db;
+      -webkit-text-stroke: .14em var(--color-ink);
+      paint-order: stroke fill;
+      rotate: -7deg;
+    }
+    > span::before { content: ''; display: block; height: 2.5rem; background: var(--duel) center / contain no-repeat; }
+  }
+  .home-hero {
+    background: linear-gradient(#32afe2, #55b6c7 45%, var(--color-bg) 85%);
+  }
+  .christmas-beach {
+    max-height: 56.25vw;
+    /* Shade both the film and the still behind Ask Mina without dimming the controls. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 47% 62%, #064963b0 14%, #05445c80 50%, #16415c2a 86%);
+      mix-blend-mode: multiply;
+    }
+  }
+  .home-hero h1 {
+    font-size: clamp(3rem, 5.1vw, 4.4rem);
+    span { color: #ffdf60; paint-order: stroke fill; }
+  }
+  .home-hero > div > span, .home-hero a[href='/tools/topics'], .home-hero dl {
+    background: #fffef5f5;
+    color: var(--color-ink);
+    padding: .5rem 1rem;
+    border-radius: var(--radius-16);
+  }
+  .home-hero > div > span { background: #00564f; color: #fffef3; }
+  .home-hero form, .game .rounded-16.bg-surface { box-shadow: var(--beach-lift); }
+  .home-hero form {
+    --beach-lift: 0 4px 0 #00584f59, 0 10px 30px #002c4240;
+    border-color: #fff;
+  }
+  .home-hero form:focus-within { border-color: var(--color-brand); }
+  @media (min-width: 901px) {
+    .home-hero > div > div { max-width: min(52vw, 720px); }
+  }
+  @media (max-width: 900px) {
+    .home-hero { background: linear-gradient(#30aff0, #81e0ff 42%, var(--color-bg) 61%); }
+    .home-hero h1 { font-size: min(10.6vw, 3.5rem); }
+    .christmas-beach::after { display: none; }
+  }
+}
+html[data-skin='island'] {
+  --color-navy: #123e80;
+  --color-navy-line: #3e6da8;
+  --color-accent: var(--color-brand);
+  .game .shadow-press { background-image: linear-gradient(#ffe875, transparent 85%); }
+  .game .rounded-16.bg-surface { box-shadow: var(--island-lift); }
+  .island-arrival {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    mask-image: linear-gradient(transparent, black 10%, black 80%, transparent);
+    video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 61% center;
+    }
+  }
+  .home-hero h1 {
+    color: white;
+    font-size: min(13vw, clamp(3rem, 6vw, 4.5rem));
+    -webkit-text-stroke: .14em #123567;
+    paint-order: stroke fill;
+    text-shadow: 0 .09em 0 #123567, 0 .2em .5em #0e377f60;
+    span { color: #ffe16d; paint-order: stroke fill; }
+  }
+  .home-hero > div > span, .home-hero a[href='/tools/topics'], .home-hero dl {
+    background: #fffffff0;
+    border-radius: var(--radius-pill);
+    padding: .5rem 1.1rem;
+    color: var(--color-ink);
+  }
+  .home-hero form { box-shadow: var(--island-lift); }
+  .home-hero dl { border-radius: var(--radius-16); }
+}
+
+/* Keep the scene visible without opening a gap between the title and input. */
+@media (601px <= width <= 900px) {
+  html[data-skin] .home-hero :is(.christmas-beach, .island-arrival) {
+    position: relative;
+    align-self: center;
+    width: 100vw;
+    aspect-ratio: 16 / 9;
+    mask-image: linear-gradient(transparent, black 12%, black 91%, transparent);
+  }
+}
+@media (max-width: 600px) {
+  html[data-skin] .home-hero :is(.christmas-beach, .island-arrival) {
+    inset: 40px 0 auto;
+    height: min(56.25vw, max(7rem, 50dvh - 57px - 40px - 3rem - 11vw));
+    mask-image: linear-gradient(black 83%, transparent);
+  }
+  html[data-skin='christmas'] .home-hero {
+    background: linear-gradient(#30aff0, #ffe5af 34%, var(--color-bg) 72%);
+    .christmas-beach { max-height: 46vw; }
+  }
+}

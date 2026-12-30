@@ -1,0 +1,21 @@
+{
+  "name": "classes-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:track": "node scripts/check-track.mjs",
+    "build:markdown": "node scripts/check-track.mjs && esbuild src/markdown.js --bundle --format=esm --platform=browser --target=es2022 --outfile=public/markdown.js && cp ../../node_modules/katex/dist/katex.min.css public/katex.css && mkdir -p public/fonts && cp ../../node_modules/katex/dist/fonts/* public/fonts/ && esbuild @app/worksheet/homework --bundle --minify --format=esm --platform=browser --target=es2022 --outfile=public/worksheet.js && esbuild src/track.js --bundle --minify --format=esm --platform=browser --target=es2022 --outfile=public/track.js && esbuild ../../packages/content-ui/src/periodic/table.ts --bundle --minify --format=esm --platform=browser --target=es2022 --outfile=public/periodic-table.js && node build-math-input.mjs && node build-account-emails.mjs"
+  },
+  "dependencies": {
+    "@app/worksheet": "workspace:*",
+    "ink-on": "0.1.0",
+    "katex": "catalog:",
+    "marked": "catalog:",
+    "marked-katex-extension": "catalog:",
+    "mathlive": "0.111.4",
+    "onnxruntime-web": "1.22.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7"
+  }
+}

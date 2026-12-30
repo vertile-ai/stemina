@@ -1,0 +1,100 @@
+/* Macey clinic: matches the clinic desktop app's own signed-out screen (macey app/src/App.tsx SignedOut, values
+   resolved from its theme.css at 14px root), so moving from the app to this page is seamless. Light only.
+   Overrides globals.css inside [data-theme=macey-clinic]; chrome in app/shell.tsx. */
+html:has(.shell[data-theme='macey-clinic']) { color-scheme: light; }
+body:has(.shell[data-theme='macey-clinic']) { display: block; place-items: normal; padding: 0; background: #f3f2f5; }
+.is-desktop body:has(.shell[data-theme='macey-clinic']) { height: 100vh; overflow: hidden; }
+
+[data-theme='macey-clinic'] {
+  --canvas: #f3f2f5; --surface: #fff; --line: #d7d4dc; --text: #16181b; --muted: #565b61;
+  --primary: #5b3fd1; --primary-dark: #4a31b0; --primary-soft: #efecfc;
+  --bad: #8e1a10; --bad-soft: #fbeae8; --bad-line: #edb9b2; --good: #2f7d43;
+  --bg: var(--canvas); --card: var(--surface); --accent: var(--primary); --accent-text: #fff;
+  color-scheme: light;
+  min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--canvas); color: var(--text);
+  font: 14px/1.4 var(--font-plex), sans-serif; -webkit-font-smoothing: antialiased;
+}
+.is-desktop [data-theme='macey-clinic'] { height: 100vh; }
+
+/* The window title bar in the Electron app: draggable, clear of the macOS traffic lights (x 14) and the Windows
+   caption buttons. In a browser it is a plain bar. */
+[data-theme='macey-clinic'] .app-bar {
+  display: flex; align-items: center; gap: 14px; min-height: 38px; padding: 0 16px;
+  background: #1b1f22; color: #e7eae7; -webkit-app-region: drag;
+}
+.is-desktop [data-theme='macey-clinic'] .app-bar { min-height: 40px; user-select: none; }
+.is-mac [data-theme='macey-clinic'] .app-bar { padding-left: 84px; }
+.is-win [data-theme='macey-clinic'] .app-bar { padding-right: 150px; }
+[data-theme='macey-clinic'] .app-bar img { flex: none; height: 20px; width: auto; }
+[data-theme='macey-clinic'] .app-bar strong { font-family: var(--font-manrope), sans-serif; font-weight: 800; letter-spacing: -0.01em; }
+
+[data-theme='macey-clinic'] main { flex: 1; display: grid; place-items: center; width: auto; max-width: none; padding: 24px 16px; }
+/* The panel is the app's sign-in card; the page's own .card and form only group, so everything inside is one column. */
+[data-theme='macey-clinic'] .panel {
+  width: 320px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px 22px 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+}
+[data-theme='macey-clinic'] .card,
+[data-theme='macey-clinic'] form,
+[data-theme='macey-clinic'] .heading { display: contents; }
+/* As in the app: fields, then the error, then the button, then the links. */
+[data-theme='macey-clinic'] .panel button,
+[data-theme='macey-clinic'] .panel a.button { order: 1; }
+[data-theme='macey-clinic'] .links,
+[data-theme='macey-clinic'] .panel a:not(.button) { order: 2; }
+
+[data-theme='macey-clinic'] h1 { margin: 0 0 2px; font: 700 18px/1.4 var(--font-manrope), var(--font-plex), sans-serif; letter-spacing: -0.01em; }
+[data-theme='macey-clinic'] label { gap: 4px; font-size: 13px; font-weight: 500; color: var(--text); }
+[data-theme='macey-clinic'] input {
+  height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  color: var(--text); font: 14px var(--font-plex), sans-serif;
+}
+[data-theme='macey-clinic'] input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+[data-theme='macey-clinic'] .hint { font-size: 12px; color: var(--muted); }
+/* The email-first step: its plain prompt line ("Enter the 6-digit code sent to ...") sits in the column's gap. */
+[data-theme='macey-clinic'] form > p:not([class]) { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+/* The six code cells (base rule in globals.css) span the column, flush with the other fields: six cells and five
+   gaps fill it, so the pitch is a sixth of the column plus one gap (100cqw is the panel's column). The input runs
+   --gap + --pad + the caret past the column into the panel's padding, where it draws nothing, or it would scroll once
+   full. No focus ring: the caret in its cell marks focus. */
+[data-theme='macey-clinic'] .panel { container-type: inline-size; }
+[data-theme='macey-clinic'] input[autocomplete='one-time-code'][pattern='[0-9]{6}'] {
+  --pitch: calc((100cqw + var(--gap)) / 6);
+  max-width: none;
+}
+[data-theme='macey-clinic'] input[autocomplete='one-time-code'][pattern='[0-9]{6}']:focus { box-shadow: none; }
+
+[data-theme='macey-clinic'] button,
+[data-theme='macey-clinic'] a.button {
+  display: block; width: 100%; min-height: 38px; margin-top: 10px; padding: 8px 16px; line-height: 20px; text-align: center;
+  border: 1px solid var(--primary); border-radius: 10px; background: var(--primary); color: #fff;
+  font: 500 14px/20px var(--font-plex), sans-serif; text-decoration: none; overflow-wrap: anywhere; cursor: pointer;
+}
+[data-theme='macey-clinic'] button:hover:not(:disabled),
+[data-theme='macey-clinic'] a.button:hover { background: var(--primary-dark); }
+[data-theme='macey-clinic'] button:disabled { opacity: 0.45; cursor: not-allowed; }
+[data-theme='macey-clinic'] button.secondary { margin-top: 0; background: var(--surface); border-color: var(--line); color: var(--text); }
+[data-theme='macey-clinic'] button.secondary:hover:not(:disabled) { background: #f8f7fa; }
+[data-theme='macey-clinic'] button:focus-visible,
+[data-theme='macey-clinic'] a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+[data-theme='macey-clinic'] .error {
+  padding: 6px 10px; font-size: 13px; font-weight: 400; color: var(--bad); background: var(--bad-soft); border: 1px solid var(--bad-line); border-radius: 8px;
+}
+[data-theme='macey-clinic'] .error:empty { display: none; }
+[data-theme='macey-clinic'] .notice { font-size: 13px; color: var(--good); }
+[data-theme='macey-clinic'] .muted { font-size: 13px; color: var(--muted); }
+[data-theme='macey-clinic'] .links { justify-content: center; font-size: 13px; }
+[data-theme='macey-clinic'] .links:empty { display: none; }
+[data-theme='macey-clinic'] a { color: var(--primary); text-decoration: none; }
+[data-theme='macey-clinic'] a:hover { text-decoration: underline; }
+[data-theme='macey-clinic'] .panel > a:not(.button),
+[data-theme='macey-clinic'] .card > a:not(.button) { text-align: center; font-size: 13px; }
+
+[data-theme='macey-clinic'] footer { display: flex; justify-content: center; padding-bottom: 20px; }
+[data-theme='macey-clinic'] .powered {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px;
+  font-size: 11px; color: var(--muted); text-decoration: none;
+}
+[data-theme='macey-clinic'] .powered:hover { color: var(--text); text-decoration: none; }

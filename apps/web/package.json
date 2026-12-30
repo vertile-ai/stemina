@@ -1,0 +1,38 @@
+{
+  "name": "web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/check-design.mjs && node scripts/check-track.mjs && node scripts/icon-font.mjs && tsc -p . && vite build",
+    "check:design": "node scripts/check-design.mjs",
+    "check:track": "node scripts/check-track.mjs",
+    "typecheck": "tsc -p .",
+    "icons": "node scripts/icon-font.mjs --write",
+    "check:icons": "node scripts/icon-font.mjs"
+  },
+  "dependencies": {
+    "@app/content-ui": "workspace:*",
+    "@app/shared": "workspace:*",
+    "@app/ui": "workspace:*",
+    "@app/worksheet": "workspace:*",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource/unbounded": "5.3.0",
+    "@tanstack/react-query": "5.107.1",
+    "material-symbols": "0.49.0",
+    "qrcode.react": "4.2.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router": "8.5.1"
+  },
+  "devDependencies": {
+    "@agentic-react/vite": "0.3.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "6.0.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "catalog:",
+    "vite": "8.0.16"
+  }
+}

@@ -1,0 +1,80 @@
+/* Generated from tokens.ts by `pnpm --filter @app/ui css` (packages/ui/scripts/css.mjs). Do not edit. */
+/* Dark is the default look. The reset drops Tailwind's palette, so these come after it. */
+@theme {
+  --color-*: initial;
+  --color-bg: #131418;
+  --color-inset: #0e0f12;
+  --color-surface: #1c1d22;
+  --color-selected: #2b1d17;
+  --color-track: #2a2b31;
+  --color-line: #2f3038;
+  --color-line-2: #3a3b44;
+  --color-line-strong: #4a4c57;
+  --color-brand: #ff7a45;
+  --color-brand-shadow: #c2521f;
+  --color-on-brand: #2a0d02;
+  --color-brand-ink: #ff8a5b;
+  --color-brand-ink-hover: #ffa27a;
+  --color-ink: #f2f2f4;
+  --color-ink-2: #c9cad2;
+  --color-muted: #a0a2ad;
+  --color-weak: #ff5c7a;
+  --color-weak-bg: #ff5c7a;
+  --color-weak-shadow: #c23350;
+  --color-weak-panel: #3a1a22;
+  --color-streak: #ffc23d;
+  --color-warn: #ffc23d;
+  --color-success: #4fd68a;
+  --color-success-bg: #163325;
+  --color-success-shadow: #2c9a5c;
+  --color-atom-n: #45d6ff;
+  --color-atom-n-2: #3b6fe0;
+  --color-atom-h: #ffffff;
+  --color-atom-h-2: #b9bac4;
+  --color-tint-hot: rgba(255,92,122,0.1);
+  --color-tint-cold: rgba(110,139,255,0.1);
+  --color-glow-warm: rgba(255,122,69,0.22);
+  --color-glow-cool: rgba(124,92,255,0.18);
+  --color-float-shadow: rgba(0,0,0,0.55);
+  --color-art-maths: #6ea8ff;
+  --color-art-physics: #c6a6ff;
+  --color-art-chemistry: #3fd6c6;
+  --color-art-biology: #7bdc5a;
+  --level-letter: #faf7ff;
+}
+
+/* Component sizes (packages/ui/src/web). */
+:root {
+  --button-lg-height: 52px;
+  --button-lg-radius: 16px;
+  --button-lg-edge: 4px;
+  --button-lg-font: 1.0625rem;
+  --button-lg-padding: 20px;
+  --button-md-height: 44px;
+  --button-md-radius: 13px;
+  --button-md-edge: 3px;
+  --button-md-font: 0.9375rem;
+  --button-md-padding: 14px;
+  --button-sm-height: 36px;
+  --button-sm-radius: 13px;
+  --button-sm-edge: 3px;
+  --button-sm-font: 0.9375rem;
+  --button-sm-padding: 14px;
+  --button-secondary-edge: 2px;
+  --button-edge-brand-lg: 0 var(--button-lg-edge) 0 var(--color-brand-shadow);
+  --button-edge-brand-md: 0 var(--button-md-edge) 0 var(--color-brand-shadow);
+  --button-edge-brand-sm: 0 var(--button-sm-edge) 0 var(--color-brand-shadow);
+  --button-edge-success-lg: 0 var(--button-lg-edge) 0 var(--color-success-shadow);
+  --button-edge-success-md: 0 var(--button-md-edge) 0 var(--color-success-shadow);
+  --button-edge-success-sm: 0 var(--button-sm-edge) 0 var(--color-success-shadow);
+  --button-edge-weak-lg: 0 var(--button-lg-edge) 0 var(--color-weak-shadow);
+  --button-edge-weak-md: 0 var(--button-md-edge) 0 var(--color-weak-shadow);
+  --button-edge-weak-sm: 0 var(--button-sm-edge) 0 var(--color-weak-shadow);
+  --button-edge-secondary: 0 var(--button-secondary-edge) 0 var(--color-line);
+  --card-radius: 20px;
+  --card-border: 2px;
+  --card-tappable-bottom: 4px;
+  --progress-height: 9px;
+  --progress-thick: 12px;
+  --progress-radius: 9px;
+}

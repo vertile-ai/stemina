@@ -1,0 +1,44 @@
+/* Cards whose children are the whole face: a lifted paper shadow that deepens as a tilt card rises (--lift 0 to 1). */
+.ui-card-bare {
+  --lift: 0;
+  box-shadow: 0 calc(10px + var(--lift) * 14px) calc(18px + var(--lift) * 16px) calc(-6px - var(--lift) * 2px) rgb(20 16 30 / .34), 0 2px 4px rgb(20 16 30 / .18);
+}
+/* The light that glides over a tilt card from the side it dips away from. */
+.ui-glare {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / .75), rgb(255 255 255 / 0) 55%);
+}
+/* Frosted choice cards on a coloured place: the chosen one fills with light and rises. */
+.ui-choice-glass {
+  color: rgb(255 255 255); background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 10px 24px -12px rgb(0 0 40 / .6);
+  backdrop-filter: blur(12px); transition: transform .38s cubic-bezier(.34, 1.4, .64, 1), background .2s, color .2s;
+}
+.ui-choice-glass[aria-checked=true] {
+  color: rgb(22 36 150); background: rgb(255 255 255 / .94); transform: translateY(-8px) scale(1.04);
+  box-shadow: inset 0 1px 0 rgb(255 255 255), 0 18px 30px -12px rgb(0 0 40 / .7);
+}
+@media (prefers-reduced-motion: reduce) { .ui-choice-glass { transition: none; } }
+
+/* CardStack flush: the print fills the card. */
+.ui-stack-flush { padding:0; overflow:hidden; border-width:1px; box-shadow:0 8px 12px rgb(0 0 0/.27); }
+.ui-stack-flush.ui-stack-flush > * { display:block; margin:0; width:100%; border-radius:calc(var(--card-radius) - 1px); }
+
+/* EditionCard: a print on card stock. */
+.ui-edition {
+  position:relative; min-width:0; aspect-ratio:.68; border-radius:6%; container-type:inline-size; color:rgb(248 248 250);
+  background:rgb(50 53 59); border:1px solid rgb(255 255 255/.25); transition:box-shadow .25s;
+  box-shadow:0 15px 22px -6px rgb(53 55 73/.3),0 2px 4px rgb(36 38 45/.14);
+}
+.ui-edition:hover { box-shadow:0 24px 25px -5px rgb(53 55 73/.36),0 4px 5px rgb(36 38 45/.18); }
+.ui-edition-pearl { color:rgb(26 26 26); background:rgb(252 252 252); }
+.ui-edition-night { background:rgb(19 20 24); }
+.ui-edition-foil { position:absolute; inset:3% 4% 45%; border-radius:6%; overflow:hidden; }
+.ui-edition-foil.ui-edition-foil > * { width:100%; height:100%; margin:0; border-radius:0; }
+.ui-edition-copy { position:absolute; top:59%; left:8%; }
+.ui-edition-copy strong { display:block; letter-spacing:-.04em; font:600 12cqw/1 Georgia,serif; }
+.ui-edition-copy small { display:block; margin-top:4cqw; font:500 6.7cqw/1.2 var(--font-sans); }
+.ui-edition-mark { position:absolute; left:8%; right:8%; bottom:6%; display:flex; align-items:center; justify-content:space-between; font:500 6.5cqw/1 ui-monospace,Menlo,monospace; }
+.ui-edition-mark i { width:29%; height:7cqw; background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px,currentColor 3px 5px,transparent 5px 6px); }
+.ui-edition-night .ui-edition-mark { color:rgb(255 119 48); }
+@media (prefers-reduced-motion:reduce) { .ui-edition { transition:none; } }

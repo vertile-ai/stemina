@@ -1,0 +1,175 @@
+/* Typography for <Rich> content (lessons, questions). Tokens only. */
+/* Block content reads at 1.5; inline content (an option, an equation, a sentence in a card) takes its parent's
+ * line height, as the same text does on the boards. */
+.rich {
+  overflow-wrap: anywhere;
+}
+div.rich {
+  line-height: var(--leading-normal);
+}
+.rich p,
+.rich ul,
+.rich ol {
+  margin: 0 0 0.75em;
+}
+.rich > :last-child {
+  margin-bottom: 0;
+}
+.rich ul,
+.rich ol {
+  padding-left: 1.25em;
+}
+.rich ul {
+  list-style: disc;
+}
+.rich ol {
+  list-style: decimal;
+}
+.rich li::marker {
+  color: var(--color-muted);
+}
+.rich li {
+  margin: 0.25em 0;
+}
+.rich strong {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.rich code {
+  font-size: var(--text-14);
+  background: var(--color-inset);
+  border-radius: var(--radius-4);
+  padding: 0 0.25em;
+}
+.rich .katex-display {
+  margin: 0.75em 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-12);
+  background: var(--color-inset);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.rich .katex {
+  font-size: 1.05em;
+}
+/* Punctuation glued into the last box of inline maths (Rich gluePunctuation): back in the text font and size. The
+ * hidden copy after the maths is what screen readers read. */
+.rich .katex-punct {
+  font-family: var(--font-sans);
+  font-size: calc(1em / 1.05);
+  user-select: none;
+}
+.rich .katex-punct-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Maths with more than one box (Rich groupMathRows marks .katex-flow) wraps as nested flex rows: a group is no wider
+ * than its container and wraps only when it alone does not fit, so a statement, then a relation part, then a term
+ * stays whole whenever it fits. Rows are baseline-aligned with a gap: limits and fractions reach past their boxes. A
+ * statement gap is the row's column-gap (--statement-gap, set inline), so a wrapped row keeps no trailing \quad. One-line maths looks
+ * as before. */
+.rich .katex-flow,
+.rich .katex-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  max-width: 100%;
+}
+/* Inline: one atomic box that moves to the next line whole when it fits there, and wraps only when wider than a line. */
+.rich .katex-flow {
+  row-gap: 0.25em;
+  column-gap: var(--statement-gap, 0);
+}
+/* The relation parts after an equation's left side (groupMathRows, rows mode): one group only on a phone, below. */
+.rich .katex-rhs {
+  display: contents;
+}
+.rich .katex-group {
+  row-gap: inherit;
+  justify-content: inherit;
+}
+/* Display maths: centred rows instead of KaTeX's nowrap line; an unbreakable piece still scrolls inside the box
+ * (safe: a piece wider than the box starts at its left edge, so all of it can be scrolled to). */
+.rich .katex-display > .katex {
+  white-space: normal;
+}
+.rich .katex-display > .katex > .katex-html {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: safe center;
+  align-items: baseline;
+  row-gap: 0.5em;
+}
+/* Display maths of several equations (groupMathRows marks .katex-rows) reads as a list on a phone: one equation per
+ * row, left sides right-aligned against the first relation, the block centred. A long right side wraps in its column
+ * (a second relation first); what still does not fit overflows to the right, so scrollWidth stays truthful. The
+ * separators between equations and the closing full stop are hidden (MathML keeps them). */
+@media (max-width: 640px) {
+  .rich .katex-display > .katex > .katex-rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, max-content);
+    justify-content: safe center;
+    align-items: baseline;
+    row-gap: 0.6em;
+    column-gap: 0;
+  }
+  .rich .katex-rows > .katex-group {
+    display: contents;
+  }
+  .rich .katex-rows > .katex-group > :first-child {
+    justify-self: end;
+  }
+  .rich .katex-rows .katex-rhs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    row-gap: 0.25em;
+  }
+  /* A relation part never wraps inside ("+ C" alone on a line): a part too wide overflows and Doc.tsx shrinks it. */
+  .rich .katex-rows .katex-group {
+    flex-wrap: nowrap;
+  }
+  .rich .katex-rows .katex-sep {
+    display: none;
+  }
+}
+/* Tables in lessons (comparisons, ICE tables): rule lines, no fills, scroll sideways on phones. Words in cells never
+ * split (.rich breaks anywhere elsewhere), and phrase cells (Rich marks them .prose) keep at least 10em, so a narrow
+ * table scrolls inside its box instead of squeezing into tall, one-word columns. Wide screens have room for both. */
+.rich table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  border-collapse: collapse;
+  margin: 0 0 0.75em;
+  font-size: var(--text-14);
+}
+.rich th,
+.rich td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-track);
+}
+.rich :is(th, td).prose {
+  min-width: 10em;
+}
+.rich th {
+  font-weight: 600;
+  color: var(--color-ink);
+  border-bottom-color: var(--color-line-strong);
+}
+.rich h3 {
+  margin: 1em 0 0.5em;
+  font-family: var(--font-sans);
+  font-size: var(--text-16);
+  font-weight: 600;
+  letter-spacing: normal;
+}

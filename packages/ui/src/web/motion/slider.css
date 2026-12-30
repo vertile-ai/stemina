@@ -1,0 +1,6 @@
+/* The invisible range input over a slider scene. Its thumb is as wide as the scene's thumb span (`--thumb`, twice the
+   look's pad), so the browser maps the finger to the same place the scene draws the thumb. */
+.ui-slider { appearance:none; background:none; }
+.ui-slider::-webkit-slider-runnable-track { height:100%; }
+.ui-slider::-webkit-slider-thumb { appearance:none; width:var(--thumb); height:100%; }
+.ui-slider::-moz-range-thumb { width:var(--thumb); height:100%; border:0; }

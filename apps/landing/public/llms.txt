@@ -1,0 +1,33 @@
+# STEMina
+
+> STEMina (stemina.com.au) is a free Australian site for senior STEM: ATAR calculators for every state and territory, lessons with practice questions for Years 7 to 12 in Mathematics, Physics, Chemistry and Biology, and NSW HSC honour roll results by school. No account is needed for anything listed here. STEMina is independent and is not affiliated with any curriculum authority or admissions centre.
+
+Every page is static HTML. The full list of URLs is in [sitemap.xml](https://stemina.com.au/sitemap.xml).
+
+## ATAR calculators
+
+Each calculator works from the latest scaling data its state's admissions centre publishes. The result is an estimate, not an official ATAR.
+
+- [NSW HSC ATAR calculator](https://stemina.com.au/tools/atar-calculator/nsw): HSC marks to scaled marks and an estimated ATAR, from UAC scaling data
+- [VIC VCE ATAR calculator](https://stemina.com.au/tools/atar-calculator/vic): study scores to scaled scores and an estimated ATAR, from VTAC scaling data
+- [QLD QCE ATAR scaling calculator](https://stemina.com.au/tools/atar-calculator/qld): subject results to scaled results and a TEA, from QTAC scaling data
+- [SACE ATAR calculator for SA and NT](https://stemina.com.au/tools/atar-calculator/sa): scaled scores to a university aggregate and ATAR, from SATAC's table
+- [WA WACE ATAR calculator](https://stemina.com.au/tools/atar-calculator/wa): scaled scores to a TEA and ATAR, from TISC's table
+- [TAS TCE ATAR calculator](https://stemina.com.au/tools/atar-calculator/tas): courses and awards to a TE score and ATAR, from TASC conversion data
+- [ACT ATAR aggregate calculator](https://stemina.com.au/tools/atar-calculator/act): scaled scores to an aggregate
+- [Sources and common questions](https://stemina.com.au/tools/atar-calculator/sources): what each state publishes, the official tables used, and how accurate the estimates are
+
+## Lessons
+
+- [Topics](https://stemina.com.au/tools/topics): every lesson by subject and topic, with the year each Australian curriculum teaches it
+- [Periodic table](https://stemina.com.au/tools/periodic-table): interactive periodic table of the elements
+
+## NSW HSC results
+
+- [HSC honour roll by school](https://stemina.com.au/tools/hsc-honour-roll): Band 6 and E4 results for NSW schools by year and by course, counted from NESA's published merit lists
+
+## About
+
+- [Terms of Use](https://stemina.com.au/terms/)
+- [Privacy Policy](https://stemina.com.au/privacy/)
+- Contact: hello@stemina.com.au

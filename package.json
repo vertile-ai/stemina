@@ -1,0 +1,27 @@
+{
+  "name": "stemina",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "scripts/dev.sh",
+    "dev:setup": "scripts/dev.sh --no-start",
+    "desktop": "pnpm --filter desktop start",
+    "mobile": "pnpm --filter mobile start",
+    "build": "pnpm --filter web build",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "landing": "pnpm --filter landing dev",
+    "build:landing": "pnpm --filter landing build",
+    "test": "pnpm --filter server test",
+    "content:check": "pnpm --filter server content:check",
+    "content:load": "pnpm --filter server content:load"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@vertile-ai/iac": "0.3.0",
+    "imapflow": "2.12.2",
+    "playwright": "1.56.1"
+  }
+}

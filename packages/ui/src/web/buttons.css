@@ -1,0 +1,51 @@
+/* The selected states also work with no animation and when preferring reduced motion. */
+@layer components {
+  .ui-reaction[aria-pressed='true'] .ms { transform: rotate(-9deg) scale(1.14); }
+
+  .ui-send .ui-plane { transform: rotate(-32deg); }
+  .ui-send[data-state='sending'] .ui-plane { transform: translateY(-3px) rotate(-32deg); }
+  .ui-send[data-state='sent'] .ui-plane { transform: translate(150%, -100%) rotate(-32deg); }
+  .ui-send i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+
+  /* Slide the cutout across the disc as the rays give way to a star. */
+  .ui-daylight svg { overflow: hidden; }
+  .ui-daylight svg > * { transform-origin: 14px 14px; }
+  .ui-daylight[data-theme-target='light'] {
+    .ui-shadow { transform: translate(12px, -12px); }
+    .ui-star { opacity: 0; }
+  }
+  .ui-daylight[data-theme-target='dark'] {
+    .ui-rays { transform: rotate(45deg) scale(.55); opacity: 0; }
+    .ui-disc { transform: scale(1.5); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* A quick press, then a softer return to the height of the button's edge. */
+    .ui-press:not(:focus-visible) {
+      transition: translate 160ms cubic-bezier(.22, 1.45, .45, 1), scale 160ms cubic-bezier(.22, 1.45, .45, 1),
+        box-shadow 140ms ease-out, background-color 120ms ease, color 120ms ease;
+    }
+    .ui-press:active:not(:focus-visible) { transition-duration: 70ms; transition-timing-function: ease-out; }
+    .ui-reaction:not(:focus-visible) .ms { transition: transform 250ms cubic-bezier(.24, 1.85, .44, 1); }
+    .ui-reaction:active:not(:focus-visible) .ms { transform: scale(.88); transition-duration: 70ms; }
+    .ui-segments:not(:has(:focus-visible)) > span { transition: transform 200ms cubic-bezier(.23, 1, .32, 1); }
+    .ui-daylight:not(:focus-visible) svg > * {
+      transition: transform 260ms cubic-bezier(.23, 1, .32, 1), opacity 150ms ease;
+    }
+    .ui-press:not(:focus-visible) .ui-check { animation: ui-tick 180ms ease-out both; }
+    .ui-send:not(:focus-visible)[data-state='sent'] .ui-check { animation-delay: 110ms; }
+    .ui-send:not(:focus-visible)[data-state='sent'] .ui-plane { transition: transform 160ms cubic-bezier(.4, 0, .8, .45); }
+    .ui-send i { animation: ui-dot 660ms ease-in-out infinite; }
+    .ui-send i:nth-child(2) { animation-delay: 90ms; }
+    .ui-send i:nth-child(3) { animation-delay: 180ms; }
+  }
+}
+
+@keyframes ui-tick {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes ui-dot {
+  0%, 55%, 100% { transform: translateY(0); opacity: .55; }
+  28% { transform: translateY(-2px); opacity: 1; }
+}

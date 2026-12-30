@@ -1,0 +1,647 @@
+/* The content webview. Colours are --color-* properties set from src/theme.ts (Doc.tsx); rich.css and Figure.tsx
+ * from @app/content-ui use the same names as apps/web/src/theme.css. */
+:root {
+  --font-sans: Geist, system-ui, sans-serif;
+  --leading-normal: 1.5;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --radius-4: 4px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+p,
+h3,
+ul,
+ol {
+  margin: 0;
+}
+.doc {
+  padding: 1px 0; /* keeps child margins inside the measured box */
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.stack.tight {
+  gap: 12px;
+}
+.tone-ink {
+  color: var(--color-ink);
+}
+.tone-ink2 {
+  color: var(--color-ink-2);
+}
+.tone-muted {
+  color: var(--color-muted);
+}
+.small {
+  font-size: 0.875rem;
+}
+.strong {
+  font-weight: 600;
+}
+.stem {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.explain {
+  font-size: 0.9375rem;
+}
+/* A long stem: the setting in regular weight, the ask on its own; parts hang their letter (Doc.tsx Stem). */
+.stem-long {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--color-ink);
+}
+.stem-setting,
+.stem-ask {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.stem-ask {
+  font-weight: 600;
+}
+.part {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr);
+  column-gap: 4px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.part-l {
+  font-weight: 700;
+}
+.part-m {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  text-align: right;
+}
+
+/* Lesson tables: tighter cells, the first column flush left. A table still wider than the page is stacked (Doc.tsx
+ * records): one block per row, its first cell as the heading, then "header  value" pairs. */
+.doc .rich th,
+.doc .rich td {
+  padding: 8px;
+}
+.doc .rich :is(th, td):first-child {
+  padding-left: 0;
+}
+.records {
+  overflow-wrap: break-word;
+  margin: 0 0 0.75em;
+  font-size: 0.875rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+.record {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-track);
+}
+.record-h {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.record-k,
+.records dt {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.records dl {
+  display: grid;
+  /* The label column takes at most 40%, so values keep room for whole words at large text sizes. */
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+.records dt {
+  padding-top: 1px;
+}
+.records dd {
+  margin: 0;
+  color: var(--color-ink);
+}
+.records dd.full {
+  grid-column: 1 / -1;
+}
+
+/* Lesson explanations: a paragraph opening with a bold term starts a new idea (Doc.tsx marks it .idea). */
+.lesson-body > p.idea:not(:first-child) {
+  margin-top: 1.5em;
+}
+.lesson-body li {
+  margin: 0.45em 0;
+}
+
+.rich .chem sub,
+.rich sub,
+.rich sup {
+  line-height: 0;
+}
+
+.box {
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 12px 16px;
+}
+.box.center {
+  text-align: center;
+  /* The redesign's equation well: inset fill, no border (gen.py practice()). */
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-inset);
+  padding: 13px 4px;
+  font-size: 1.3rem;
+}
+.box.problem {
+  border: 0;
+  background: var(--color-inset);
+}
+.box.figure {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+}
+/* Display maths: the redesign's equation well (inset fill, no border). */
+.rich .katex-display {
+  background: var(--color-inset);
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 8px; /* a phone's width goes to the formula */
+}
+/* Inline maths with a part wider than the page (marked in Doc.tsx). */
+.rich .katex.wide {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+/* A display equation already sits in a box: no second box inside. */
+.box .rich .katex-display {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Answer tiles: .opt in the redesign's gen.py (2px border, a 4px edge under it, letter key). */
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--color-line);
+  box-shadow: 0 4px 0 var(--color-line);
+  margin-bottom: 4px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 120ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out, opacity 150ms;
+}
+.tile:active:not([aria-disabled='true']) {
+  transform: scale(0.98);
+}
+.tile.fig {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+}
+.tile.on {
+  border-color: var(--color-brand);
+  box-shadow: 0 4px 0 var(--color-brand);
+  background: var(--color-selected);
+}
+.tile.good {
+  border-color: var(--color-success);
+  box-shadow: 0 4px 0 var(--color-success);
+  background: var(--color-success-bg);
+}
+.tile.bad {
+  border-color: var(--color-weak-bg);
+  box-shadow: 0 4px 0 var(--color-weak-bg);
+  background: var(--color-surface);
+}
+.tile.faded {
+  opacity: 0.5;
+}
+.tile[aria-disabled='true'] {
+  cursor: default;
+}
+.key {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--color-track);
+  color: var(--color-ink-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.tile.on .key {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.tile.good .key {
+  background: var(--color-success);
+  color: var(--color-surface);
+}
+.tile.bad .key {
+  background: var(--color-weak-bg);
+  color: var(--color-bg);
+}
+.tile-text {
+  min-width: 0;
+  flex: 1;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.tile-note {
+  font-size: 0.875rem;
+  color: var(--color-ink-2);
+}
+.glyph {
+  width: 20px;
+  height: 20px;
+}
+
+/* Worked example */
+.steps {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.steps > li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+}
+/* A thin line joins the step numbers: one sequence. */
+.steps > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 32px;
+  bottom: -8px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-line);
+}
+.num {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-track);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.step-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+.why {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--color-success);
+  background: var(--color-success-bg);
+  padding: 12px 16px;
+}
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-brand-ink);
+}
+/* brand-ink on the selected fill is under 4.5:1 in the light look. */
+.answer .eyebrow,
+.hint .eyebrow {
+  color: var(--color-ink-2);
+}
+
+/* Summary, marking steps, verdicts: a round glyph (shape, not only colour, carries the state). */
+.points,
+.marking,
+.mistakes {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.points > li,
+.marking > li,
+.mistakes > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.marking > li {
+  font-size: 0.875rem;
+}
+.dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  margin-top: 1px;
+}
+.dot .glyph {
+  width: 14px;
+  height: 14px;
+}
+.dot.good,
+.verdict.good .dot {
+  background: var(--color-success);
+  color: var(--color-surface);
+}
+.dot.bad,
+.verdict.bad .dot {
+  background: var(--color-weak-bg);
+  color: var(--color-bg);
+}
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.verdict.good {
+  color: var(--color-success);
+}
+.verdict.bad {
+  color: var(--color-weak);
+}
+.mistakes-h {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--color-weak);
+}
+.mistakes > li {
+  font-size: 0.9375rem;
+  color: var(--color-ink-2);
+}
+
+.answer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.answer-line .label {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.answer-line + .solution {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-track);
+}
+.solution > summary {
+  /* A flex summary drops WebKit's outside marker, which sat on the box's left edge; ::before draws it inside. */
+  display: flex;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  min-height: 24px;
+}
+.solution > summary::-webkit-details-marker {
+  display: none;
+}
+.solution > summary::before {
+  content: '';
+  flex: none;
+  margin-top: 0.45em;
+  border-style: solid;
+  border-width: 0.3em 0 0.3em 0.45em;
+  border-color: transparent transparent transparent currentColor;
+  height: 0;
+  transition: transform 0.15s;
+}
+.solution[open] > summary::before {
+  transform: rotate(90deg);
+}
+.solution[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* Figure.tsx's Tailwind class names. */
+.block { display: block; }
+.h-auto { height: auto; }
+.w-full { width: 100%; }
+.font-sans { font-family: var(--font-sans); }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.max-w-\[320px\] { max-width: 320px; }
+.max-w-\[480px\] { max-width: 480px; }
+.fill-none { fill: none; }
+.stroke-ink { stroke: var(--color-ink); }
+.stroke-ink-2 { stroke: var(--color-ink-2); }
+.stroke-muted { stroke: var(--color-muted); }
+.stroke-brand-ink { stroke: var(--color-brand-ink); }
+.stroke-success { stroke: var(--color-success); }
+.stroke-weak { stroke: var(--color-weak); }
+.stroke-atom-n-2 { stroke: var(--color-atom-n-2); }
+.stroke-surface { stroke: var(--color-surface); }
+.fill-ink { fill: var(--color-ink); }
+.fill-ink-2 { fill: var(--color-ink-2); }
+.fill-muted { fill: var(--color-muted); }
+.fill-brand { fill: var(--color-brand); }
+.fill-brand-ink { fill: var(--color-brand-ink); }
+.fill-on-brand { fill: var(--color-on-brand); }
+.fill-success { fill: var(--color-success); }
+.fill-weak { fill: var(--color-weak); }
+.fill-atom-n-2 { fill: var(--color-atom-n-2); }
+.fill-surface { fill: var(--color-surface); }
+
+.hint {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--color-selected);
+  padding: 12px 16px;
+  font-size: 0.9375rem;
+}
+
+/* Ask Mina's transcript (Transcript.tsx): the learner's bubbles on the right, Mina's answers full width. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.me {
+  align-self: flex-end;
+  max-width: 82%;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--color-selected);
+  padding: 10px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.me-file {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.turn-foot,
+.chips,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  justify-content: space-between;
+}
+.row.end {
+  justify-content: flex-end;
+}
+.cost {
+  margin-left: auto;
+}
+.eq {
+  border-radius: 12px;
+  background: var(--color-bg);
+  padding: 10px 14px;
+  text-align: center;
+}
+.box.card {
+  border-width: 2px;
+  border-color: var(--color-line-strong);
+}
+.verdict.done {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-track);
+  color: var(--color-ink);
+}
+.result {
+  border-top: 1px solid var(--color-track);
+  padding-top: 12px;
+}
+.err {
+  margin-right: auto;
+  color: var(--color-weak);
+}
+.chip,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chip.strong {
+  align-self: flex-start;
+}
+.chip.on {
+  border: 2px solid var(--color-brand);
+  background: var(--color-selected);
+}
+.chip.faded,
+.chip:disabled:not(.on) {
+  opacity: 0.5;
+}
+.primary {
+  border: 0;
+  padding: 0 28px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.primary:disabled {
+  background: var(--color-track);
+  color: var(--color-muted);
+}

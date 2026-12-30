@@ -1,0 +1,28 @@
+School directory
+
+© Australian Curriculum, Assessment and Reporting Authority (ACARA) 2009 to present, unless otherwise indicated.
+Australian Schools List, 31 July 2026, accessed 13 December 2026
+https://asl.acara.edu.au/
+Downloaded from ACARA and modified by Stemina under CC BY 4.0.
+https://www.acara.edu.au/contact-us/copyright
+
+GeoNames geographical database
+https://www.geonames.org/
+Licensed under CC BY 4.0.
+
+Licence for both sources
+https://creativecommons.org/licenses/by/4.0/
+
+Stemina selected fields and records, matched IDs, shortened some campus labels and
+added search terms. Stemina determines search ordering. ACARA and GeoNames
+are independent of Stemina and do not endorse it. ACARA has not evaluated
+the product. Users should make their own assessment.
+
+Corymbia Reserve State High School in Logan Reserve is scheduled to open in Term 1, 2027.
+https://qed.qld.gov.au/programs-initiatives/department/building-education/new-schools/corymbia-reserve-state-high-school
+
+State boundaries for optional device location
+Australian Bureau of Statistics, States and Territories 2026, ASGS Edition 4 (GDA2020)
+https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-4-july-2026-june-2031/access-and-downloads/digital-boundary-files
+Simplified boundaries distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/

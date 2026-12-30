@@ -1,0 +1,84 @@
+.companion-lane {
+  position: absolute;
+  bottom: 100%;
+  right: clamp(28px, 8vw, 112px);
+  --reach: min(6vw, 66px);
+  --lap: 16s;
+}
+.companion-travel { position: relative; width: clamp(68px, 10dvh, 96px); aspect-ratio: 1; }
+.companion-facing { position: relative; }
+.companion-rest, .companion-step { position: absolute; inset: 0; }
+.companion-step { visibility: hidden; }
+/* Keep the bubble and its trailing dot above the entire moving sprite. */
+.companion-jump > .companion-thought { bottom: calc(100% + 8px); }
+.companion-thought > span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.companion-thought::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-brand-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .companion-travel[data-walk='true'] { animation: companion-cross var(--lap) linear infinite; }
+  [data-walk='true'] .companion-facing { animation: companion-turn var(--lap) steps(1) infinite; }
+  [data-walk='true'] .companion-step { animation: companion-feet var(--lap) steps(1) infinite; }
+  [data-walk='true'] .companion-rest { animation: companion-breathe var(--lap) steps(1) infinite; }
+  .companion-thought > span { animation: companion-dot 1.2s ease-in-out infinite both; }
+  .companion-thought > span:nth-child(2) { animation-delay: .14s; }
+  .companion-thought > span:nth-child(3) { animation-delay: .28s; }
+}
+@keyframes companion-cross {
+  0%, 12%, 100% { transform: translateX(0); }
+  28%, 40% { transform: translateX(var(--reach)); }
+  72%, 84% { transform: translateX(calc(-1 * var(--reach))); }
+}
+@keyframes companion-turn {
+  0%, 84%, 100% { transform: scaleX(1); }
+  40% { transform: scaleX(-1); }
+}
+@keyframes companion-feet {
+  0%, 28%, 72%, 100% { visibility: hidden; }
+  12%, 40%, 84% { visibility: visible; }
+}
+@keyframes companion-breathe {
+  0%, 28%, 72%, 100% { visibility: visible; }
+  12%, 40%, 84% { visibility: hidden; }
+}
+@keyframes companion-dot {
+  0%, 60%, 100% { opacity: .58; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Keep the floating theme control clear of the composer's send button. */
+:has(> div .mina-dock) > [data-track='ui.theme_toggle'] { top: .625rem; bottom: auto; }
+
+.companion-travel[data-thinking='true'] :is(.companion-rest, .companion-step) { display: none; }
+.companion-travel[data-thinking='true'],
+.companion-travel[data-thinking='true'] .companion-facing,
+.companion-travel[data-thinking='true'] :is(.companion-step, .companion-rest) { animation-play-state: paused; }
+
+.companion-jump { transform-origin: center bottom; }
+.companion-travel:has([data-arriving], [data-dragging]),
+.companion-jump[data-dragging] :is(.companion-facing, .companion-step, .companion-rest) { animation-play-state: paused; }
+.companion-travel .companion-jump[data-arriving] .companion-rest { display: block; visibility: visible; animation: none; }
+.companion-jump[data-arriving] :is(.companion-step, .companion-ponder, .companion-thought) { display: none; }
+.companion-travel:has([data-arriving])::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: 48%;
+  height: 8%;
+  border: 1px solid var(--color-brand-ink);
+  border-radius: 50%;
+  animation: companion-contact 920ms linear both;
+}
+@keyframes companion-contact {
+  0%, 74% { opacity: 0; transform: translateX(-50%) scale(.45); }
+  79% { opacity: .48; }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.65); }
+}

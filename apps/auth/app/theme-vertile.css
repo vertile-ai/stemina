@@ -1,0 +1,59 @@
+body:has(.vertile-shell) { display: block; padding: 0; background: #0b0c0e; }
+.vertile-shell {
+  color-scheme: dark;
+  --bg: #0b0c0e;
+  --card: #141619;
+  --text: #f2f0ea;
+  --muted: #a5a8af;
+  --line: #37393e;
+  --accent: #ff5a1f;
+  --accent-text: #100e0c;
+  --bad: #ff9b9b;
+  --good: #a7d8b9;
+  width: 100%;
+  min-height: 100dvh;
+  padding-inline: clamp(20px, 5vw, 84px);
+  color: var(--text);
+  font: 400 16px/1.5 var(--font-geist), sans-serif;
+}
+.vertile-bar {
+  max-width: 1360px;
+  margin: auto;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.vertile-bar a { display: inline-flex; padding-block: 12px; }
+.vertile-bar span { font-size: 14px; color: var(--muted); }
+.vertile-shell main {
+  max-width: 440px;
+  margin-inline: auto;
+  padding-block: clamp(60px, 16vh, 160px) 64px;
+  gap: 24px;
+}
+.vertile-shell h1 { font-size: clamp(34px, 3.7vw, 58px); line-height: 1.05; letter-spacing: -.04em; font-weight: 550; text-wrap: balance; }
+.vertile-shell .card { padding: 0; border: 0; background: none; gap: 20px; }
+.vertile-shell form { gap: 16px; }
+.vertile-shell label { color: var(--text); font-weight: 500; gap: 8px; }
+.vertile-shell input { min-width: 0; width: 100%; height: 48px; background: var(--card); font-family: inherit; border-radius: 7px; caret-color: var(--accent); }
+.vertile-shell button, .vertile-shell a.button { min-height: 46px; border-radius: 24px; font-family: inherit; }
+.vertile-shell button:not(.secondary):hover, .vertile-shell a.button:hover { background: #ff7748; }
+.vertile-shell .secondary:hover { background: var(--card); }
+.vertile-shell :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.vertile-shell .muted { font-size: 16px; }
+.vertile-shell a { text-underline-offset: 4px; }
+.vertile-shell .error:empty, .vertile-shell .links:empty { display: none; }
+.vertile-shell .heading { gap: 14px; }
+.vertile-shell summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 550; }
+.vertile-shell summary::-webkit-details-marker { display: none; }
+.vertile-shell summary::after { content: '+'; color: var(--accent); font-size: 24px; font-weight: 400; }
+.vertile-shell details[open] summary::after { content: '−'; }
+.vertile-shell details form { padding-top: 12px; }
+.vertile-shell details [role=status] { color: var(--good); }
+.vertile-shell details [role=alert] { color: var(--bad); }
+@media (max-width: 720px) {
+  .vertile-bar { height: 62px; }
+  .vertile-shell main { padding-block: 48px; }
+}

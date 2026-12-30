@@ -1,0 +1,38 @@
+{
+  "name": "landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/check-design.mjs && tsc -p . && vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.prerender && tsx scripts/prerender.ts && tsx scripts/sitemap.ts",
+    "check:design": "node scripts/check-design.mjs",
+    "typecheck": "tsc -p .",
+    "data:scaling": "node scripts/data/scaling.mjs",
+    "data:honour": "node scripts/data/nesa.mjs",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@app/content": "workspace:*",
+    "@app/content-ui": "workspace:*",
+    "@app/shared": "workspace:*",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "@fontsource-variable/public-sans": "5.2.7",
+    "@fontsource/unbounded": "5.3.0",
+    "@vercel/functions": "3.11.4",
+    "lucide-react": "1.57.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "6.0.2",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.21.0",
+    "typescript": "catalog:",
+    "vite": "8.0.16"
+  }
+}

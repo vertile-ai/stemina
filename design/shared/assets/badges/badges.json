@@ -1,0 +1,35 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "name": "Bronze",
+      "frame": "badge-frame-1.webp"
+    },
+    {
+      "level": 2,
+      "name": "Silver",
+      "frame": "badge-frame-2.webp"
+    },
+    {
+      "level": 3,
+      "name": "Gold",
+      "frame": "badge-frame-3.webp"
+    },
+    {
+      "level": 4,
+      "name": "Aether",
+      "frame": "badge-frame-4.webp"
+    },
+    {
+      "level": 5,
+      "name": "Sovereign",
+      "frame": "badge-frame-5.webp"
+    }
+  ],
+  "subjects": [
+    "maths",
+    "physics",
+    "chemistry",
+    "biology"
+  ]
+}

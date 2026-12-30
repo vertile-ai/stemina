@@ -1,0 +1,71 @@
+.pg {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+  --stage: 136px;
+}
+.pg-group header,.pg-stage,.pg-sample figcaption,.pg-action,.pg-code,.pg-message {
+  display:flex;
+  align-items:center;
+}
+.pg-group header,.pg-sample figcaption { justify-content:space-between; gap:12px; }
+.pg-action {
+  color:var(--color-ink-2);
+  gap:6px;
+  border:1px solid var(--color-line-2);
+  border-radius:var(--radius-12);
+  padding:0 10px;
+  min-height:38px;
+  font-size:var(--text-14);
+  cursor:pointer;
+}
+.pg-group { margin-top: 26px; }
+.pg-group header { min-height: 40px; margin-bottom: 12px; }
+.pg-group h2 { font: 650 var(--text-22) var(--font-sans); letter-spacing: -.035em; }
+.pg-grid { display: grid; gap: 12px; }
+.pg-sample {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+.pg-stage {
+  justify-content: center;
+  gap: 10px;
+  height: var(--stage);
+  padding: 0 24px;
+  background:var(--color-surface);
+}
+.pg-sample figcaption {
+  border-top: 1px solid var(--color-line);
+  padding: 13px 18px;
+  font-size: var(--text-14);
+}
+.pg-sample strong { font-weight: 600; }
+.pg-sample figcaption span { font-size: var(--text-13); color: var(--color-muted); }
+.pg-postcard, .pg-print, .pg-message { margin: -20px; border-radius: calc(var(--card-radius) - 2px); }
+.pg-postcard, .pg-print { width: calc(100% + 40px); max-width: none; }
+.pg-landscape { width: 100%; }
+.pg-message {
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  flex: 1;
+  padding: 16px;
+  font-weight: 650;
+  color: var(--color-ink);
+  background: var(--color-selected);
+}
+.pg-message .ms { color: var(--color-brand-ink); }
+.pg-code { gap: 6px; padding-left: 12px; letter-spacing: .1em; font-weight: 650; }
+@media (min-width: 601px) {
+  .pg { padding-inline: 28px; }
+  .pg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .pg-group { margin-top: 32px; }
+}
+@media (min-width: 601px) and (max-width: 899px) {
+  .pg { padding-inline: 16px; }
+  .pg-stage { padding-inline: 10px; }
+  .pg-sample figcaption { align-items: start; flex-direction: column; gap: 4px; padding: 12px; }
+}

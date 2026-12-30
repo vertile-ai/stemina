@@ -1,0 +1,16 @@
+{
+  "name": "@app/worksheet",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./homework": "./homework.js"
+  },
+  "dependencies": {
+    "html-to-image": "1.11.13",
+    "jspdf": "4.2.1"
+  },
+  "devDependencies": {
+    "@app/shared": "workspace:*"
+  }
+}

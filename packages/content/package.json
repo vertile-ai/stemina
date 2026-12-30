@@ -1,0 +1,23 @@
+{
+  "name": "@app/content",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/define.ts",
+    "./q": "./src/q.ts",
+    "./l": "./src/l.ts",
+    "./verify": "./src/verify.ts",
+    "./curriculum": "./curriculum.ts",
+    "./orders": "./orders.ts",
+    "./classes-topics": "./classes-topics.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@app/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
