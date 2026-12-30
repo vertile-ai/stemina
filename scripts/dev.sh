@@ -3,10 +3,10 @@
 # work that is already done, so run it any time:
 #   pnpm dev     set up whatever is missing, then start the server (3100) and the web app (5173)
 #   pnpm dev:setup   set up only
-# Needs Node 24, pnpm and a running local PostgreSQL 17 on 127.0.0.1:5432 (brew services start postgresql@17).
+# Needs Node 24, pnpm and local PostgreSQL 17. Set DATABASE_URL in apps/server/.env to override the example connection.
 #
 # Parallel worktrees: STEMINA_SLOT=N (1–9) gives this checkout its own ports and database, so several can run at
-# once against the one local Postgres: server 3100+N, web 5173+10N, database stemina_slotN. The slot is written
+# once against the one local Postgres: server 3100+N, web 5173+10N, a separate database per slot. The slot is written
 # into apps/server/.env the first time; later runs read it back from there.
 set -euo pipefail
 
@@ -49,19 +49,31 @@ else
 fi
 SERVER_PORT=$(sed -n 's/^PORT=//p' "$SERVER/.env"); SERVER_PORT=${SERVER_PORT:-3100}
 WEB_PORT=$(sed -n 's/^WEB_PORT=//p' "$SERVER/.env"); WEB_PORT=${WEB_PORT:-5173}
-DB_NAME=$(sed -n 's#^DATABASE_URL=.*/##p' "$SERVER/.env"); DB_NAME=${DB_NAME:-stemina}
 export SERVER_PORT WEB_PORT
 
 step "Postgres"
-pg_isready -q -h 127.0.0.1 -p 5432 || die "Postgres is not running on 127.0.0.1:5432. Start it with 'brew services start postgresql@17'."
-ok "ready on 127.0.0.1:5432"
-if ! psql -h 127.0.0.1 -U app -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1; then
-  createdb -h 127.0.0.1 -U app "$DB_NAME"
-  ok "created database $DB_NAME"
-fi
+cd "$SERVER"
+# Use the same database URL for creation, migrations and seed. Keep credentials off the command line.
+node --env-file=.env --input-type=module <<'NODE'
+import postgres from 'postgres';
+
+const url = new URL(process.env.DATABASE_URL);
+const name = decodeURIComponent(url.pathname.slice(1));
+if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || !name) {
+  throw new Error('Set DATABASE_URL to a named local development database.');
+}
+url.pathname = '/postgres';
+const sql = postgres(url.href);
+try {
+  const rows = await sql`SELECT 1 FROM pg_database WHERE datname = ${name}`;
+  if (!rows.length) await sql`CREATE DATABASE ${sql(name)}`;
+  console.log('   ready:', name);
+} finally {
+  await sql.end();
+}
+NODE
 
 step "Migrations"
-cd "$SERVER"
 pnpm --silent db:migrate >/dev/null || die "migrations failed; run 'pnpm db:migrate' in apps/server to see why."
 ok "database is up to date"
 
