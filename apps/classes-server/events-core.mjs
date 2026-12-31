@@ -21,7 +21,15 @@ export const CLIENT_EVENTS = {
   page_view: { fromPath: s(200), via: s(10) },
   page_leave: { dwellMs: n(0, 86_400_000), activeMs: n(0, 86_400_000), via: s(10), other: n(0, 100000) },
   click: { tag: s(24), role: s(30), label: s(60), track: s(60), to: s(200), kind: s(12) },
-  js_error: { kind: s(20), name: s(60), msg: s(160), src: s(100), line: n(0, 10_000_000), col: n(0, 10_000_000) },
+  api_request: {
+    method: ["match", /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/],
+    requestId: ["match", /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i],
+    status: n(0, 599), durationMs: n(0, 86_400_000),
+  },
+  js_error: {
+    kind: ["match", /^(error|promise)$/], name: ["match", /^(?:(?:Type|Reference|Syntax|Range|URI|Eval|Aggregate|Abort|Network)?Error|Rejection)$/],
+    src: ["match", /^[\w.-]{1,96}\.m?js$/], line: n(0, 10_000_000), col: n(0, 10_000_000),
+  },
   dropped: { count: n(0, 1_000_000) },
   // Explicit, from track("name", props) at key actions
   school_pick: { schoolId: n(-2147483648, 2147483647) },
@@ -54,6 +62,7 @@ export function cleanPath(value) {
 }
 
 function shape(value, [type, a, c]) {
+  if (type === "match") return typeof value === "string" && a.test(value) ? value : undefined;
   if (type === "s") return typeof value === "string" ? value.replace(NAME_CHARS, "").trim().slice(0, a) : undefined;
   if (type === "n") return typeof value === "number" && Number.isFinite(value) ? Math.min(c, Math.max(a, Math.round(value))) : undefined;
   if (type === "b") return typeof value === "boolean" ? value : undefined;

@@ -30,7 +30,7 @@ test("sign-in notices link the terms and policy and explain activity tracking", 
   assert.ok(classes.includes("https://stemina.com.au/privacy/#activity-and-usage-data"));
   assert.ok(legal.includes("'Activity and usage data'"));
   assert.doesNotMatch(legal + play, /never records what you type\b(?! into)/, "no blanket claim about typed text");
-  assert.match(legal, /Last updated 30 December 2026/);
+  assert.match(legal, /Last updated .*31 December 2026/);
 });
 
 test("AI notices distinguish what Play keeps from what Anthropic receives", () => {

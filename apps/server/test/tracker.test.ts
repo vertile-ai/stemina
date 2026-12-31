@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTracker, describeClick, type TrackerEnv, type TrackerOptions } from '@app/shared/tracker';
+import { validateBatch } from '../../classes-server/events-core.mjs';
 
 // ---- a tiny DOM
 
@@ -121,6 +122,8 @@ test('data-track="off" and data-track-ignore hide a control and everything insid
   assert.equal(describeClick(link, { origin: 'https://play.test' })!.to, '/practice/abc');
   assert.equal(describeClick(el('a', { href: 'https://other.test/p?q=1' }, 'Out'), { origin: 'https://play.test' })!.to, 'other.test');
   assert.equal(describeClick(el('a', { href: '#/students/kim-id' }, 'S'))!.to, '#/students');
+  assert.equal(describeClick(el('a', { href: '#notice=private' }))!.to, undefined);
+  assert.equal(describeClick(el('a', { href: '#/students?name=private' }))!.to, '#/students');
   const span = el('span', {}, 'icon', el('button', { 'data-track': 'ui.close' }, ''));
   assert.equal(describeClick(span)!.track, 'ui.close', 'a click on a child of a control counts for the control');
 });
@@ -243,10 +246,40 @@ test('the unnamed count never leaks onto the next page: a page without a path dr
   assert.ok(!w.events().some((e) => e.n === 'click'));
 });
 
+test('only first-party API requests report timing, status and ID without consuming responses or changing failures', async () => {
+  const w = world();
+  const requestId = 'dc4da961-3761-425f-9201-1300770dc66e';
+  const result = new Response('private reply', { status: 403, headers: { 'x-request-id': requestId } });
+  const offline = new Error('private network failure');
+  const original = w.win.fetch = (url: unknown) => url === '/api/offline' ? Promise.reject(offline) : Promise.resolve(result);
+  w.tracker.start();
+  const call = w.win.fetch(new Request('https://play.test/api/private?token=secret', { method: 'POST', body: 'private input' }));
+  w.tick(32);
+  w.win.history.pushState(null, '', '/arena');
+  assert.equal(await call, result);
+  assert.equal(result.bodyUsed, false);
+  await assert.rejects(w.win.fetch('/api/offline'), e => e === offline);
+  await w.win.fetch('https://elsewhere.test/api/private');
+  await w.win.fetch('/api/events?q=secret');
+  w.win.location.hash = '#key=secret';
+  await w.win.fetch('/api/private');
+  w.tracker.flush();
+  w.tracker.stop();
+  assert.equal(w.win.fetch, original);
+  const batch = validateBatch(w.sent[0].body);
+  assert.ok(!batch.error && 'events' in batch);
+  const calls = batch.events.filter(e => e.name === 'api_request');
+  assert.deepEqual(calls.map(e => [e.path, e.props]), [
+    ['/home', { method: 'POST', requestId, status: 403, durationMs: 32 }],
+    ['/arena', { method: 'GET', status: 0, durationMs: 0 }],
+  ]);
+  assert.doesNotMatch(JSON.stringify(w.sent), /secret|private|offline/);
+});
+
 test('JS errors and unhandled rejections are reported once each, with the file name only', async () => {
   const w = world();
   w.tracker.start();
-  const err = { message: 'x is not a function', filename: 'https://play.test/assets/app-3f2a.js?v=1', lineno: 12, colno: 4, error: { name: 'TypeError' } };
+  const err = { message: 'x is not a function', filename: 'https://play.test/assets/app-3f2a.js?v=1', lineno: 12, colno: 4, error: new TypeError('private value') };
   w.win.fire('error', err);
   w.win.fire('error', err); // the same error again
   w.win.fire('unhandledrejection', { reason: new RangeError('bad range') });
@@ -254,7 +287,8 @@ test('JS errors and unhandled rejections are reported once each, with the file n
   await w.advance(0);
   const errors = w.events().filter((e) => e.n === 'js_error');
   assert.equal(errors.length, 2);
-  assert.deepEqual(errors[0].props, { kind: 'error', name: 'TypeError', msg: 'x is not a function', src: 'app-3f2a.js', line: 12, col: 4 });
+  assert.deepEqual(errors[0].props, { kind: 'error', name: 'TypeError', src: 'app-3f2a.js', line: 12, col: 4 });
+  assert.ok(!JSON.stringify(errors).includes('bad range'));
   assert.deepEqual([errors[1].props.kind, errors[1].props.name], ['promise', 'RangeError']);
 });
 
@@ -333,18 +367,18 @@ test('a 429 waits for Retry-After before the next attempt', async () => {
 });
 
 test('when the queue is full new events are dropped and the drop is reported with the next batch', async () => {
-  const w = world({ maxQueue: 10, maxBatch: 50 });
-  w.status.throws = true;
+  const w = world();
   w.tracker.start();
-  for (let i = 0; i < 25; i++) w.tracker.track('mina_send', { len: i });
-  assert.equal(w.tracker.state().queued, 10);
+  for (let i = 0; i < 215; i++) w.tracker.track('mina_send', { len: i });
+  assert.equal(w.tracker.state().queued, 200);
   assert.equal(w.tracker.state().dropped, 17);
-  w.status.throws = false;
   w.tracker.flush();
   await w.advance(0);
-  const events = w.events();
-  assert.equal(events.at(-1)!.n, 'dropped');
-  assert.equal(events.at(-1)!.props.count, 17);
+  const batch = validateBatch(w.sent[0].body);
+  assert.ok('events' in batch);
+  assert.equal(batch.rejected, 0);
+  assert.equal(batch.events.at(-1)!.name, 'dropped');
+  assert.equal(batch.events.at(-1)!.props.count, 17);
 });
 
 test('the visit id survives a reload in the same tab, and a new one starts after 30 idle minutes', async () => {
@@ -379,10 +413,15 @@ test('getPath can skip a page whose address holds a credential (Classes private 
   const w = world({ getPath: (loc: any) => (/^#key=/.test(loc.hash) ? null : loc.pathname) });
   w.win.location.hash = '#key=SECRETKEY';
   w.tracker.start();
+  w.tracker.track('file_open');
   w.tracker.flush();
   await w.advance(0);
+  assert.equal(w.sent.length, 0);
+  w.win.location.hash = '';
+  w.tracker.pageView();
+  w.tracker.flush();
+  assert.deepEqual(w.events().map(e => e.n), ['visit_start', 'page_view']);
   assert.ok(!JSON.stringify(w.events()).includes('SECRETKEY'));
-  assert.ok(!w.events().some((e) => e.n === 'page_view'));
 });
 
 test('closing a page fires pagehide and then a hidden visibilitychange: the page gets one page_leave, not two', async () => {

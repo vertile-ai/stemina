@@ -31,7 +31,7 @@ const cookies = {};
 const call = async (who, path, body, headers = {}) => {
   const res = await fetch(origin + path, { method: body ? "POST" : "GET", redirect: "manual",
     headers: { ...(body && { "content-type": "application/json" }), ...(cookies[who] && { cookie: cookies[who] }), ...headers }, body: body && JSON.stringify(body) });
-  return { status: res.status, body: await res.json().catch(() => ({})), cookie: res.headers.getSetCookie?.()[0]?.split(";")[0] };
+  return { status: res.status, requestId: res.headers.get("x-request-id"), body: await res.json().catch(() => ({})), cookie: res.headers.getSetCookie?.()[0]?.split(";")[0] };
 };
 const events = async (where = db``) => {
   // The write is not part of the request: wait until the table stops growing.
@@ -88,7 +88,8 @@ test("sign-in history survives: every login and failed login is a row with ip, d
   const ua = "AuditTest/1.0 (KimLaptop)";
   for (const [who, person] of [["tutor", roster[0]], ["kim", roster[1]], ["parent", roster[2]]])
     cookies[who] = (await call(who, "/api/login", { key: person.key }, { "user-agent": ua, "x-forwarded-for": "203.0.113.9" })).cookie;
-  assert.equal((await call("nobody", "/api/login", { key: "f".repeat(64) }, { "user-agent": ua })).status, 401);
+  const denied = await call("nobody", "/api/login", { key: "f".repeat(64) }, { "user-agent": ua });
+  assert.equal(denied.status, 401);
   const rows = await events(db`where action in ('auth.login', 'auth.login_failed')`);
   const logins = rows.filter(r => r.action === "auth.login").sort((a, b) => a.actor_id.localeCompare(b.actor_id)); // writes are not ordered
   assert.deepEqual(logins.map(r => [r.actor_id, r.actor_role, r.outcome]), [["kim", "student", "ok"], ["kim-parent", "parent", "ok"], ["tutor", "teacher", "ok"]]);
@@ -102,6 +103,8 @@ test("sign-in history survives: every login and failed login is a row with ip, d
   const token = cookies.kim.split("=")[1];
   assert.equal(logins[0].session_ref, hashKey(token).slice(0, 16), "the session reference is a hash prefix of the session token, never the token");
   const failed = rows.find(r => r.action === "auth.login_failed");
+  assert.ok(denied.requestId);
+  assert.equal(failed.request_id, denied.requestId);
   assert.deepEqual([failed.actor_id, failed.outcome, failed.status], [null, "denied", 401]);
   // The session row is deleted on logout; the history is not.
   assert.equal((await call("kim", "/api/logout", {})).status, 200);
@@ -215,7 +218,7 @@ test("client events: the server decides who, keeps only registered events and pr
   const leave = mine.find(r => r.name === "page_leave");
   assert.deepEqual(leave.props, { dwellMs: 12346, activeMs: 86400000, via: "push" }, "numbers are rounded and capped");
   const err = mine.find(r => r.name === "js_error");
-  assert.ok(err.props.msg.length <= 160 && err.props.msg.startsWith("boom"));
+  assert.deepEqual(err.props, { kind: "error", name: "TypeError", line: 10, col: 2 });
   assert.match(err.path, /^\/week\/:x$/, "an id-like path segment is masked");
   assert.ok(!JSON.stringify(rows).includes("TYPED-SECRET") && !JSON.stringify(rows).includes("kim.private@example.com") && !JSON.stringify(rows).includes("SECRET"));
 });

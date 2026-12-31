@@ -11,6 +11,8 @@
 // It records who (id, role), what, which target, ok/denied/error with the HTTP status, IP, user agent, session and
 // request id. It never changes the response and a failed audit write never fails the request.
 import type { Context, Handler, MiddlewareHandler } from 'hono';
+import { matchedRoutes } from 'hono/route';
+import { startRequest } from '../../../classes-server/observability.mjs';
 import { annotate, createAuditor, hashRef, requestInfo, runWithRequest, setActor, currentRequest, type Adapter, type AuditEvent, type AuditSpec, type StreamEnd } from '../../../classes-server/audit-core.mjs';
 import type { AppEnv } from '../context';
 import { db } from '../db';
@@ -148,7 +150,14 @@ export function recordFor(userId: string, event: Parameters<typeof recordAudit>[
 }
 
 /** Start a request context for every /api call, so wrapped service functions and hooks can find IP, UA and request id. */
-export const auditRequest = (): MiddlewareHandler<AppEnv> => (c, next) => runWithRequest(requestInfo(c.req.raw.headers), () => next());
+export const auditRequest = (): MiddlewareHandler<AppEnv> => async (c, next) => {
+  const op = startRequest('play', c.req.method, c.req.header('traceparent'));
+  const info = requestInfo(c.req.raw.headers, { requestId: op.requestId });
+  await runWithRequest(info, next);
+  c.header('X-Request-Id', op.requestId);
+  const route = matchedRoutes(c).find(r => r.method === c.req.method && r.path.startsWith('/api/'))?.path;
+  op.finish(route ?? '/api/*', c.res.status, c.error);
+};
 
 /** The current request's IP, user agent and request id, or undefined outside a request. */
 export const currentRequestInfo = () => currentRequest();

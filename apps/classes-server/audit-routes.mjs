@@ -3,6 +3,7 @@
 // `audited(spec, handler)` (audit-core.mjs), anything else goes straight to the handler. The handler itself only
 // tells the audit who the person is (`setActor`) and, where it has just loaded a record, whose it is (`annotate`).
 import { ACTIONS, createAuditor, hashRef, outcomeOf, requestInfo, runWithRequest, currentRequest } from "./audit-core.mjs";
+import { startRequest } from "./observability.mjs";
 
 export { annotate, parkBody, setActor, flushAudit, cleanMeta, maskEmail } from "./audit-core.mjs";
 
@@ -107,13 +108,19 @@ export function auditRoutes(sql, handler) {
   const routes = ROUTES.map(compile).map((r) => ({ ...r, run: audited(r.spec, handler) }));
   return {
     record: recordEvent,
-    handler: (req, res) => {
+    handler: async (req, res) => {
       const url = new URL(req.url, "http://localhost");
+      if (!url.pathname.startsWith("/api/")) return handler(req, res);
       const route = routes.find((r) => r.method === req.method && r.regex.test(url.pathname));
       const params = {};
       route?.regex.exec(url.pathname).slice(1).forEach((value, i) => { params[route.names[i]] = decodeURIComponent(value); });
-      const info = requestInfo(req.headers, { params, route: route?.path, query: Object.fromEntries(url.searchParams) });
-      return runWithRequest(info, () => (route ? route.run(req, res) : handler(req, res)));
+      const op = startRequest("classes", req.method, req.headers.traceparent);
+      res.setHeader("X-Request-Id", op.requestId);
+      const info = requestInfo(req.headers, { requestId: op.requestId, params, route: route?.path, query: Object.fromEntries(url.searchParams) });
+      const result = await runWithRequest(info, () => (route ? route.run(req, res) : handler(req, res)));
+      const fixed = /^\/api\/(?:health|events|events\/purge|reminders|class-reminders|slots|library|question-bank|question-bank\/import|profile|home|calendar|join|product-tour|topic-order|time-zone|play-link|vertile\/start|students\/directory|worksheet\/(?:verify|watermark))$/;
+      op.finish(route?.path ?? (fixed.test(url.pathname) ? url.pathname : "/api/*"), res.statusCode, info.extra?.requestError);
+      return result;
     },
   };
 }

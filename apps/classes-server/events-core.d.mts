@@ -1,4 +1,4 @@
-export type PropSpec = ['s', number] | ['n', number, number] | ['b'];
+export type PropSpec = ['s', number] | ['n', number, number] | ['b'] | ['match', RegExp];
 export const CLIENT_EVENTS: Record<string, Record<string, PropSpec>>;
 export const LIMITS: { events: number; bytes: number; retentionDays: number };
 /** `header(name)` reads a request header (lower-case name). */

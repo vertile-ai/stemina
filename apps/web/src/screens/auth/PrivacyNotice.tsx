@@ -17,7 +17,7 @@ export default function PrivacyNotice() {
       </p>
       <details>
         <summary className="cursor-pointer underline">How we record activity</summary>
-        <p className="mt-2">We log account activity for security. We use clicks and page visits to improve Stemina. We link your IP address and browser and device details to this activity when signed in. Click tracking does not capture what you type into a field or what is on your screen. Click and page data is deleted after 30 days. We skip this tracking if your browser sends Do Not Track or Global Privacy Control.{' '}
+        <p className="mt-2">We log account activity for security. We use clicks, page visits and request timings to improve Stemina. A random request ID helps us trace errors. We link your IP address and browser and device details to this activity when signed in. Click tracking does not capture what you type into a field or what is on your screen. Browser activity data is deleted after 30 days. We skip this tracking if your browser sends Do Not Track or Global Privacy Control.{' '}
           <Link to="/privacy" data-track="auth.privacy">What we keep</Link>
         </p>
       </details>

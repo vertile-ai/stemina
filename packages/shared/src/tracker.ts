@@ -1,5 +1,5 @@
 // A small first-party tracker for the browser (Play's React app and Classes' vanilla JS app share it).
-// It reports page views, route changes, clicks, dwell time, JS errors and explicit key actions to POST /api/events
+// It reports page views, route changes, clicks, dwell time, API timings, JS errors and key actions to POST /api/events
 // (apps/classes-server/events-core.mjs says what the server keeps). No third party, no DOM replay, no typed text:
 //  - a click reports the element's registered name (`data-track`, chosen by us) and, for a link, where it goes (path only);
 //    it never reads an aria-label, title or visible text (those hold names, answers and chat), and never the value of a field;
@@ -91,7 +91,8 @@ export function describeClick(target: any, opts: { labelAttrs?: string[]; origin
   if (label && !field) out.label = clip(label, 60);
   const href = tag === 'a' ? attr(el, 'href') : null;
   if (href?.startsWith('#')) {
-    out.to = '#/' + href.replace(/^#\/?/, '').split('/')[0].slice(0, 40); // an in-page route: the screen, not what follows
+    const screen = /^#\/([a-z][a-z-]{0,39})(?:[/?]|$)/.exec(href);
+    if (screen) out.to = '#/' + screen[1];
   } else if (href) {
     try {
       const u = new URL(href, opts.origin ?? 'http://local.invalid');
@@ -192,7 +193,7 @@ export function createTracker(options: TrackerOptions): Tracker {
   };
 
   const take = (): Ev[] => {
-    const batch = queue.splice(0, maxBatch);
+    const batch = queue.splice(0, dropped > 0 ? maxBatch - 1 : maxBatch);
     if (dropped > 0) { batch.push({ n: 'dropped', t: env.now(), p: path, s: seq++, props: { count: dropped } }); dropped = 0; }
     return batch;
   };
@@ -247,7 +248,13 @@ export function createTracker(options: TrackerOptions): Tracker {
 
   // ---- page views and dwell
 
-  const currentPath = () => { try { return getPath(win?.location); } catch { return null; } };
+  const currentPath = () => {
+    try {
+      const loc = win?.location;
+      if (/[?#&](?:ask|code|token|key|invite)=/i.test((loc?.search ?? '') + (loc?.hash ?? ''))) return null;
+      return getPath(loc);
+    } catch { return null; }
+  };
   const flushActive = () => {
     const now = env.now();
     if (visibleSince) { activeMs += now - visibleSince; visibleSince = now; }
@@ -308,13 +315,47 @@ export function createTracker(options: TrackerOptions): Tracker {
     push('click', d.track ? { track: d.track, to: d.to } : d);
   };
 
-  const onError = (kind: string, name: string, msg: string, src: string, line?: number, col?: number) => {
-    const key = `${name}|${msg}|${line}`;
+  const onError = (kind: string, error: unknown, src = '', line?: number, col?: number) => {
+    if (path == null || currentPath() == null) return;
+    // Messages and arbitrary rejection values may contain submitted work or credentials.
+    const name = error instanceof Error && /^(?:Type|Reference|Syntax|Range|URI|Eval|Aggregate|Abort|Network)?Error$/.test(error.name)
+      ? error.name : kind === 'promise' ? 'Rejection' : 'Error';
+    const file = src.split(/[?#]/)[0].split('/').pop() ?? '';
+    const key = [kind, name, file, line, col].join('|');
     if (seenErrors.has(key) || errorsThisVisit >= 20) return;
     seenErrors.add(key);
     errorsThisVisit++;
-    const file = String(src || '').split('?')[0].split('/').pop() ?? '';
-    push('js_error', { kind, name, msg: clip(msg, 160), src: file, line, col });
+    push('js_error', { kind, name, src: /^[\w.-]{1,96}\.m?js$/.test(file) ? file : undefined, line, col });
+  };
+
+  // Time to response headers. Never read the body, which can be a file or a live stream.
+  const wrapFetch = () => {
+    const original: typeof fetch = win?.fetch;
+    if (typeof original !== 'function') return;
+    let active = true;
+    const tracked: typeof fetch = function (this: unknown, ...args) {
+      const pending = original.apply(this, args);
+      try {
+        const page = path;
+        if (!active || page == null || currentPath() == null) return pending;
+        const [input, init] = args;
+        const req = input instanceof Request ? input : undefined;
+        const url = new URL(req?.url ?? String(input), doc.baseURI ?? win.location.origin);
+        if (url.origin !== win.location.origin || !url.pathname.startsWith('/api/') || /^\/api\/events\/?$/.test(url.pathname)) return pending;
+        const method = (init?.method ?? req?.method ?? 'GET').toUpperCase();
+        if (!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(method)) return pending;
+        const start = env.now();
+        const record = safe((response?: Response) => {
+          if (!active || currentPath() == null) return;
+          const id = response?.headers.get('x-request-id');
+          const requestId = id && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) ? id : undefined;
+          push('api_request', { method, requestId, status: response?.status ?? 0, durationMs: Math.max(0, env.now() - start) }, page);
+        });
+        return pending.then(response => { record(response); return response; }, error => { record(); throw error; });
+      } catch { return pending; }
+    };
+    win.fetch = tracked;
+    undo.push(() => { active = false; if (win.fetch === tracked) win.fetch = original; });
   };
 
   const wrapHistory = () => {
@@ -336,11 +377,11 @@ export function createTracker(options: TrackerOptions): Tracker {
     if (running || !enabled || !doc) return;
     running = true;
     try {
-      if (loadVisit()) visitStart();
+      if (currentPath() != null && loadVisit()) visitStart();
       visibleSince = doc.visibilityState === 'hidden' ? 0 : env.now();
       on(doc, 'click', onClick, true);
-      on(win, 'error', (e) => onError('error', String(e?.error?.name ?? 'Error'), String(e?.message ?? e?.error?.message ?? ''), String(e?.filename ?? ''), e?.lineno, e?.colno));
-      on(win, 'unhandledrejection', (e) => onError('promise', String(e?.reason?.name ?? 'Rejection'), String(e?.reason?.message ?? e?.reason ?? ''), '', undefined, undefined));
+      on(win, 'error', (e) => onError('error', e?.error, e?.filename, e?.lineno, e?.colno));
+      on(win, 'unhandledrejection', (e) => onError('promise', e?.reason));
       on(win, 'popstate', () => pageView(undefined, 'pop'));
       on(win, 'hashchange', () => pageView(undefined, 'hash'));
       on(doc, 'visibilitychange', () => {
@@ -350,6 +391,7 @@ export function createTracker(options: TrackerOptions): Tracker {
       on(win, 'pagehide', () => { leave('close'); flush(true); });
       wrapHistory();
       pageView(undefined, 'load');
+      wrapFetch();
     } catch { /* tracking is optional */ }
   };
 
@@ -363,7 +405,7 @@ export function createTracker(options: TrackerOptions): Tracker {
   return {
     start: safe(start),
     stop: safe(stop),
-    track: safe((name, props) => push(name, props ?? {})),
+    track: safe((name, props) => { if (currentPath() != null) push(name, props ?? {}); }),
     pageView: safe((p, via) => pageView(p, via)),
     flush: safe((unload) => flush(Boolean(unload))),
     visitId: () => vid,

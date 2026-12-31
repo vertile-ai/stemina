@@ -415,12 +415,15 @@ const privacy: Section[] = [
       <p>
         Play and Classes record page visits, button clicks, feature use and app errors so we can improve the service. We store your
         IP address and browser and device details with this activity and link it to your account when signed in.
-        Click tracking does not capture what you type into a field or what is on your screen. We separately
+        We link browser requests to server logs using a random request ID to investigate errors and
+        measure response times. Click tracking does not capture what you type into a field or what is on your screen. We separately
         save the work, messages and forms you submit.
       </p>
       <p>
-        Click and page data is deleted after 30 days. We skip this tracking if your browser sends
-        Do Not Track or Global Privacy Control. These choices do not stop security logging.
+        Browser activity data is deleted after 30 days. We skip this tracking if your browser sends
+        Do Not Track or Global Privacy Control. These choices do not stop security logging or server diagnostics.
+        Our diagnostic logs use route templates, status codes, request IDs and timings. They exclude request
+        bodies and are kept for up to 30 days. We keep request traces for up to 7 days.
       </p>
       <p>
         Separate audit records include sign-ins, submissions and changes by staff, with the account or
@@ -577,7 +580,7 @@ export function LegalPage({ kind }: { kind: 'terms' | 'privacy' | 'accessibility
       </div>
       <h1 className="mt-8 font-display text-2xl leading-tight font-semibold sm:text-3xl">Stemina {title}</h1>
       <p className="mt-3 text-sm text-ink-2">Stemina is a business name of Vertile AI Pty Ltd (ABN 11 688 480 499).</p>
-      <p className="mt-1 text-sm text-ink-2">Last updated 30 December 2026</p>
+      <p className="mt-1 text-sm text-ink-2">Last updated {kind === 'privacy' ? '31 December 2026' : '30 December 2026'}</p>
       <p className="mt-1 text-sm font-semibold text-ink-2">Draft – not legally reviewed</p>
       {kind !== 'accessibility' && (
         <details className="mt-6 border-y border-line py-4">

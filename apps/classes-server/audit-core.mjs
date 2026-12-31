@@ -188,7 +188,7 @@ const pending = new Set();
 export const flushAudit = () => Promise.allSettled([...pending]);
 
 /** Hand a write to the platform so it finishes after the response (Vercel waitUntil); else track it locally. */
-function keepAlive(promise) {
+export function keepAlive(promise) {
   const vercel = globalThis[Symbol.for("@vercel/request-context")]?.get?.();
   if (vercel?.waitUntil) { vercel.waitUntil(promise); return; }
   pending.add(promise);

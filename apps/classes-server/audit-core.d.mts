@@ -54,4 +54,5 @@ export function parkBody(body: unknown): void;
 export function annotate(patch: Record<string, unknown>): void;
 export function setActor(actor: AuditActor | undefined, sessionRef?: string | null): void;
 export function writeAudit(write: (event: AuditEvent) => Promise<unknown>, event: AuditEvent): Promise<void>;
+export function keepAlive(promise: Promise<unknown>): void;
 export function flushAudit(): Promise<unknown>;

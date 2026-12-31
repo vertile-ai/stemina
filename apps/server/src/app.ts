@@ -156,7 +156,6 @@ app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
 app.onError((err, c) => {
   if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
   if (err instanceof SessionError) return c.json({ error: err.message, code: err.code }, err.status as 400);
-  console.error(err);
   return c.json({ error: 'Server error' }, 500);
 });
 

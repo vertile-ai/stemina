@@ -1925,17 +1925,13 @@ async function handler(req, res) {
     return json({ ok: true });
   } catch (e) {
     // An unexpected error keeps its message private but gives the visitor a reference that matches the log line.
-    const requestId = e.status ? null : randomUUID();
+    const requestId = e.status ? null : res.getHeader("X-Request-Id") || randomUUID();
+    if (requestId) annotate({ requestError: e });
     if (!res.headersSent && !res.destroyed) {
       res.statusCode = e.status || 500;
       if (requestId) res.setHeader("X-Request-Id", requestId);
       json({ error: e.status ? e.message : `Class service unavailable. Reference ${requestId.slice(0, 8)}.`,
         ...(requestId ? { requestId } : {}), ...(e.status && e.existing ? { existing: e.existing } : {}) });
-    }
-    if (!e.status) {
-      let path = "";
-      try { path = new URL(req.url, "http://classes").pathname; } catch {}
-      console.error("Classes request failed", JSON.stringify({ requestId, method: req.method, path }), e.code || e.name, e.message, e.stack);
     }
   }
 }
