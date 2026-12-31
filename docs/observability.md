@@ -2,4 +2,12 @@
 
 With a read-only `DATABASE_URL`, run `node scripts/activity.mjs --app play --actor USER_ID` or `node scripts/activity.mjs --request REQUEST_ID`. Use `--help` for other filters. The timeline shows browser reports and server audits in order of receipt. Browser events can arrive after a change of account. Use the audit entry to identify who performed a server action. Keep identifiers private.
 
-Play and Classes return an `X-Request-Id` on API responses. To export request spans, set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to the HTTPS OTLP/HTTP traces URL (including `/v1/traces`) and `STEMINA_OTLP_TOKEN` to its bearer secret on the servers only. The optional export sends route patterns, status, timing, deployment and correlation IDs. Never expose the receiver secret in a browser build.
+## Connect Vertile Observability
+
+Configure both Play API and Classes on the server only. Set `OBSERVABILITY_ENDPOINT` to the service origin (for example `http://127.0.0.1:34318` in local development) and `OBSERVABILITY_TOKEN` to the STEMina project bearer secret. Hosted environments require HTTPS. Omit both settings to disable export. Never expose the token in a browser build.
+
+Play and Classes return an `X-Request-Id` on API responses and send a request span to `/v1/traces`. Look up the same request ID in the service's logs. Each span includes the route pattern, status, timing, deployment and correlation IDs.
+
+After a successful local `client_events` write, the API forwards a reduced batch to `/v1/rum/activity`. Browser opt-outs still apply. The service receives a project-keyed, app-specific visit pseudonym, event types, fixed screen names, timings, request IDs, methods, statuses and error categories. Account IDs, raw visit IDs, URL parameters, click labels, submitted work, IP addresses, browser details and error messages stay out of the export. Rotating the token changes the pseudonym for future batches. Account deletion, audit history and school rankings continue to use the product database.
+
+Both exports run asynchronously with a three-second timeout. A service outage can leave gaps in the remote timeline without blocking the application.

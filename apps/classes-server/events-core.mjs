@@ -6,6 +6,7 @@
 // value (type, length, range). Nothing typed into a field and no page content is ever part of an event, by construction:
 // there is no prop that could carry it, and unknown props are dropped.
 import { annotate, cleanMeta } from "./audit-core.mjs";
+import { exportActivity } from "./observability.mjs";
 
 const s = (max) => ["s", max];
 const n = (min, max) => ["n", min, max];
@@ -144,6 +145,7 @@ export async function storeBatch(rows, write) {
     console.error("Client events write failed");
   }
   if (jsErrors || writeFailed) annotate({ browserBatch: { jsErrors, writeFailed } });
+  if (!writeFailed) exportActivity(rows);
 }
 
 /**

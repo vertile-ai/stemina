@@ -8,7 +8,9 @@ import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { parseEnv } from 'node:util';
 import postgres from 'postgres';
+import { flushAudit } from '../../classes-server/audit-core.mjs';
 import { CLIENT_EVENTS, Limiter, cleanPath, forgetVisits, markPlaced, toRows, validateBatch, type ClientEventRow } from '../../classes-server/events-core.mjs';
+import { startRequest } from '../../classes-server/observability.mjs';
 import { eventsRoute } from '../src/lib/events';
 
 const vid = 'visit-abc12345';
@@ -75,6 +77,42 @@ test('the route stamps actor, time, ip and device itself; whoever the body claim
   assert.deepEqual([written[0].name, written[0].actorId, written[0].ip, written[0].userAgent], ['visit_start', 'u-real', '198.51.100.9', 'PlayBrowser/3']);
   assert.deepEqual([written[1].actorId, written[1].actorRole, written[1].sessionRef, written[1].ip, written[1].userAgent, written[1].app, written[1].visitId], ['u-real', 'learner', 'sess-9', null, null, 'play', vid]);
   assert.deepEqual(written[1].props, { tag: 'button', role: 'button', label: 'Check' });
+});
+
+test('only stored activity reaches the collector, without identities, labels or dynamic routes', async (t) => {
+  const env = process.env;
+  process.env = { ...env, OBSERVABILITY_ENDPOINT: 'https://collector.test', OBSERVABILITY_TOKEN: 'test-token' };
+  t.after(() => { process.env = env; });
+  const send = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
+  const request = startRequest('play', 'POST');
+  const at = Date.now();
+  const batch = envelope([
+    { n: 'click', t: at, p: '/lesson/private-id?secret=1', props: { label: 'private-label' } },
+    { n: 'api_request', t: at, props: { method: 'POST', requestId: request.requestId, status: 200, durationMs: 31 } },
+    { n: 'unknown' },
+  ]);
+  const actor = async () => ({ id: 'private-actor', sessionRef: 'private-session' });
+  await post(eventsRoute({ actor, write: async () => { throw new Error(); } }), batch);
+  const app = eventsRoute({ actor, write: async () => {} });
+  await post(app, batch, { 'sec-gpc': '1' });
+  assert.equal(send.mock.callCount(), 0);
+  await post(app, batch);
+  request.finish('/api/lesson/:id', 200);
+  await flushAudit();
+  const [activity, trace] = send.mock.calls.map(({ arguments: [url, options] }) => {
+    assert.equal(new Headers(options?.headers).get('authorization'), 'Bearer test-token');
+    return { url, body: JSON.parse(String(options?.body)) };
+  });
+  assert.equal(activity.url, 'https://collector.test/v1/rum/activity');
+  assert.equal(activity.body.app, 'play');
+  assert.match(activity.body.visitId, /^[a-f0-9]{64}$/);
+  assert.doesNotMatch(JSON.stringify(activity.body), /private-|visit-abc|PlayBrowser|198\.51\.100\.9|secret/);
+  assert.deepEqual(activity.body.events, [
+    { at, type: 'action.click', page: '/lesson' },
+    { at, type: 'request.response', name: 'POST', requestId: request.requestId, status: 200, durationMs: 31 },
+  ]);
+  assert.equal(trace.url, 'https://collector.test/v1/traces');
+  assert.ok(JSON.stringify(trace.body).includes(request.requestId));
 });
 
 test('ip and device go on visit_start; a batch for a visit whose visit_start this instance never saw stamps its first row, once', () => {
