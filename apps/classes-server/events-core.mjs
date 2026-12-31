@@ -5,7 +5,7 @@
 // when (its own clock), from where (IP, user agent), keeps only registered events and registered props, and shapes every
 // value (type, length, range). Nothing typed into a field and no page content is ever part of an event, by construction:
 // there is no prop that could carry it, and unknown props are dropped.
-import { cleanMeta } from "./audit-core.mjs";
+import { annotate, cleanMeta } from "./audit-core.mjs";
 
 const s = (max) => ["s", max];
 const n = (min, max) => ["n", min, max];
@@ -129,6 +129,21 @@ export const forgetVisits = () => placed.clear(); // tests
 /** Call after rows were written: the visit now has its place and device stored, so later batches need not. Not for an empty batch or a failed write. */
 export function markPlaced(rows) {
   if (rows?.length) remember(rows[0].visitId);
+}
+
+// A 202 stops clients from retrying a failed write. Surface the loss independently of HTTP status.
+export async function storeBatch(rows, write) {
+  if (!rows.length) return;
+  const jsErrors = rows.filter(row => row.name === "js_error").length;
+  let writeFailed = false;
+  try {
+    await write(rows);
+    markPlaced(rows);
+  } catch {
+    writeFailed = true;
+    console.error("Client events write failed");
+  }
+  if (jsErrors || writeFailed) annotate({ browserBatch: { jsErrors, writeFailed } });
 }
 
 /**

@@ -119,7 +119,7 @@ export function auditRoutes(sql, handler) {
       const info = requestInfo(req.headers, { requestId: op.requestId, params, route: route?.path, query: Object.fromEntries(url.searchParams) });
       const result = await runWithRequest(info, () => (route ? route.run(req, res) : handler(req, res)));
       const fixed = /^\/api\/(?:health|events|events\/purge|reminders|class-reminders|slots|library|question-bank|question-bank\/import|profile|home|calendar|join|product-tour|topic-order|time-zone|play-link|vertile\/start|students\/directory|worksheet\/(?:verify|watermark))$/;
-      op.finish(route?.path ?? (fixed.test(url.pathname) ? url.pathname : "/api/*"), res.statusCode, info.extra?.requestError);
+      op.finish(route?.path ?? (fixed.test(url.pathname) ? url.pathname : "/api/*"), res.statusCode, info.extra?.requestError, info.extra?.browserBatch);
       return result;
     },
   };

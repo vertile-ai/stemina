@@ -156,7 +156,7 @@ export const auditRequest = (): MiddlewareHandler<AppEnv> => async (c, next) => 
   await runWithRequest(info, next);
   c.header('X-Request-Id', op.requestId);
   const route = matchedRoutes(c).find(r => r.method === c.req.method && r.path.startsWith('/api/'))?.path;
-  op.finish(route ?? '/api/*', c.res.status, c.error);
+  op.finish(route ?? '/api/*', c.res.status, c.error, info.extra?.browserBatch);
 };
 
 /** The current request's IP, user agent and request id, or undefined outside a request. */

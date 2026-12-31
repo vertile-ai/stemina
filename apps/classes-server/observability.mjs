@@ -18,10 +18,15 @@ export function startRequest(service, method, traceparent) {
   if (!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(method)) method = "OTHER";
   return {
     requestId,
-    finish(route, statusCode, error) {
+    finish(route, statusCode, error, batch) {
       const end = Math.max(started, Date.now());
       const fields = { level: statusCode >= 500 ? "error" : "info", requestId, method, route, statusCode, durationMs: end - started,
         release: process.env.VERCEL_DEPLOYMENT_ID || "local" };
+      if (batch?.jsErrors) fields.jsErrors = batch.jsErrors;
+      if (batch?.writeFailed) {
+        fields.level = "error";
+        fields.errorType = "EventWriteFailed";
+      }
       if (statusCode >= 500) {
         // Error messages and stacks can contain SQL values or submitted work.
         const name = error?.name;
@@ -34,7 +39,7 @@ export function startRequest(service, method, traceparent) {
         traceId, spanId: randomBytes(8).toString("hex"), parentSpanId: parent?.[2],
         name: method + " " + route, kind: 2, startTimeUnixNano: nanos(started), endTimeUnixNano: nanos(end),
         attributes: Object.entries(fields).map(([k, v]) => attr(k, v)),
-        status: { code: statusCode >= 500 ? 2 : 0 },
+        status: { code: fields.level === "error" ? 2 : 0 },
       };
       const body = JSON.stringify({ resourceSpans: [{
         resource: { attributes: [attr("service.name", service)] },

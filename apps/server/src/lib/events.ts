@@ -3,7 +3,7 @@
 // events and props are kept (apps/classes-server/events-core.mjs); the whole thing is rate limited. The answer is
 // always short and the client never waits on it. Rows go to client_events, kept 30 days (docs/user-activity-audit-plan.md).
 import { Hono } from 'hono';
-import { LIMITS, Limiter, markPlaced, optedOut, toRows, validateBatch, type ClientEventRow } from '../../../classes-server/events-core.mjs';
+import { LIMITS, Limiter, optedOut, storeBatch, toRows, validateBatch, type ClientEventRow } from '../../../classes-server/events-core.mjs';
 import { clientIp, currentRequest, requestInfo } from '../../../classes-server/audit-core.mjs';
 
 export interface EventsDeps {
@@ -40,9 +40,7 @@ export function eventsRoute({ write, actor, limiter = new Limiter() }: EventsDep
     const wait = limiter.take(`b:${key}`, who ? BATCHES.signedIn : BATCHES.anonymous, 60_000) || limiter.take(`e:${key}`, EVENTS_PER_MIN, 60_000, accepted);
     if (wait) { c.header('Retry-After', String(Math.ceil(wait / 1000))); return c.json({ error: 'Slow down' }, 429); }
     const rows = toRows('play', batch as { visitId: string; events: any[] }, who, request);
-    if (rows.length) {
-      try { await write(rows); markPlaced(rows); } catch (e: any) { console.error('Client events write failed', e?.code || e?.name || 'unknown'); }
-    }
+    await storeBatch(rows, write);
     return c.json({ accepted: rows.length, rejected: (batch as { rejected: number }).rejected }, 202);
   });
   return route;

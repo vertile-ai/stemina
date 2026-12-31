@@ -14,3 +14,4 @@ export interface ClientEventRow {
 export function toRows(app: 'play' | 'classes', batch: { visitId: string; events: ClientEvent[] }, who: { id: string; role?: string | null; sessionRef?: string | null } | null, request: { ip?: string | null; userAgent?: string | null }): ClientEventRow[];
 export function forgetVisits(): void;
 export function markPlaced(rows: ClientEventRow[]): void;
+export function storeBatch(rows: ClientEventRow[], write: (rows: ClientEventRow[]) => Promise<unknown>): Promise<void>;

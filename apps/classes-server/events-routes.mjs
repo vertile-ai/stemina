@@ -2,7 +2,7 @@
 // Same rules as Play (apps/server/src/lib/events.ts): the session decides who, the server's clock decides when, only
 // registered events and props are kept (events-core.mjs), rate limited, and the browser never waits on the answer.
 import { clientIp, requestInfo, currentRequest } from "./audit-core.mjs";
-import { LIMITS, Limiter, markPlaced, optedOut, toRows, validateBatch } from "./events-core.mjs";
+import { LIMITS, Limiter, optedOut, storeBatch, toRows, validateBatch } from "./events-core.mjs";
 
 const limiter = new Limiter();
 const BATCHES = { signedIn: 30, anonymous: 10 };
@@ -44,9 +44,7 @@ export async function ingestEvents({ sql, req, res, who, write = (rows) => write
   const wait = take.take("b:" + key, who ? BATCHES.signedIn : BATCHES.anonymous, 60_000) || take.take("e:" + key, EVENTS_PER_MIN, 60_000, batch.events.length);
   if (wait) return reply(res, 429, { error: "Slow down" }, { "Retry-After": String(Math.ceil(wait / 1000)) });
   const rows = toRows("classes", batch, who, currentRequest() ?? requestInfo(req.headers));
-  if (rows.length) {
-    try { await write(rows); markPlaced(rows); } catch (e) { console.error("Client events write failed", e?.code || e?.name || "unknown"); }
-  }
+  await storeBatch(rows, write);
   return reply(res, 202, { accepted: rows.length, rejected: batch.rejected });
 }
 
