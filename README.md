@@ -21,9 +21,3 @@ Open http://localhost:5173 and sign in as `learner@test.com` with the local TEST
 - Run `pnpm build` for Play and `pnpm build:landing` for the public site.
 
 The server migration is a baseline for an empty local database. Use development credentials only. External identity, email and AI services require separate configuration. School directory sources and attribution are listed in [the data notes](apps/server/data/README.md).
-
-## Review activity
-
-With a read-only `DATABASE_URL`, run `node scripts/activity.mjs --app play --actor USER_ID` or `node scripts/activity.mjs --request REQUEST_ID`. Use `--help` for other filters. The timeline shows browser reports and server audits in order of receipt. Browser events can arrive after a change of account. Use the audit entry to identify who performed a server action. Keep identifiers private.
-
-Play and Classes return an `X-Request-Id` on API responses. To export request spans, set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to the HTTPS OTLP/HTTP traces URL (including `/v1/traces`) and `STEMINA_OTLP_TOKEN` to its bearer secret on the servers only. The optional export sends route patterns, status, timing, deployment and correlation IDs. Never expose the receiver secret in a browser build.
