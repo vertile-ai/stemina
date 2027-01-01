@@ -1,4 +1,5 @@
 import { CLASSES_EMAILS, INVITATION_DAYS, classesMail } from "./email.mjs";
+import { captureError } from "./observability.mjs";
 import { classesTemplate, emailHealth, logEmailSend, resendFailure } from "./email-log.mjs";
 import { sendTestMail, testMailRoute } from "./test-mail.mjs";
 import { canSend, checkMail } from "./email-core.mjs";
@@ -276,6 +277,7 @@ async function sendMail(email, mail, { deliveryKey, category }) {
   }).catch((error) => { networkError = error; return null; });
   const receipt = await response?.json().catch(() => null);
   if (!response?.ok || !receipt?.id) {
+    captureError(networkError, { code: "EMAIL_DELIVERY_FAILED", operation: "email.send" });
     const failure = response ? resendFailure(response.status, receipt)
       : { status: "failed", errorCode: networkError?.name || "no_response", errorMessage: networkError?.message };
     if (failure.status === "rejected_quota") console.error("Resend refused an email: daily/monthly quota reached", failure.errorCode);
@@ -1921,7 +1923,15 @@ async function handler(req, res) {
       check(c.status === "Submitted", "A submitted assignment is required.");
       c.reviewDraft = readReview(c, b.review, true);
     } else fail(404, "Not found.");
-    await save(c);
+    try {
+      await save(c);
+    } catch (error) {
+      if (!error?.status || error.status >= 500) {
+        if (op === "submit") captureError(error, { code: "HOMEWORK_SUBMISSION_FAILED", operation: "homework.submit" });
+        if (op === "review") captureError(error, { code: "HOMEWORK_REVIEW_FAILED", operation: "homework.review" });
+      }
+      throw error;
+    }
     return json({ ok: true });
   } catch (e) {
     // An unexpected error keeps its message private but gives the visitor a reference that matches the log line.

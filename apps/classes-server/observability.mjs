@@ -1,5 +1,12 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { keepAlive } from "./audit-core.mjs";
+import { annotate, keepAlive } from "./audit-core.mjs";
+
+// A handled failure can still return HTTP 200. Keep its code on the same server span.
+export function captureError(error, { code, operation }) {
+  if (error?.name === "AbortError") return;
+  const errorType = error instanceof TypeError ? "TypeError" : error?.name === "TimeoutError" ? "TimeoutError" : "Error";
+  annotate({ businessError: { errorCode: code, operation, errorType } });
+}
 
 // Classes may load the server environment after importing this module.
 function destination() {
@@ -59,7 +66,8 @@ export function startRequest(service, method, traceparent) {
   if (!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(method)) method = "OTHER";
   return {
     requestId,
-    finish(route, statusCode, error, batch) {
+    finish(route, statusCode, error, extra) {
+      const batch = extra?.browserBatch;
       const end = Math.max(started, Date.now());
       const fields = { level: statusCode >= 500 ? "error" : "info", requestId, method, route, statusCode, durationMs: end - started,
         release: process.env.VERCEL_DEPLOYMENT_ID || "local" };
@@ -73,8 +81,9 @@ export function startRequest(service, method, traceparent) {
         const name = error?.name;
         fields.errorType = typeof name === "string" && /^(?:Type|Reference|Syntax|Range|Abort|Timeout|Postgres|DrizzleQuery)Error$/.test(name)
           ? name : error ? "Error" : "HTTP";
-        console.error(JSON.stringify({ service, ...fields, traceId }));
       }
+      if (extra?.businessError) Object.assign(fields, extra.businessError, { level: "error" });
+      if (statusCode >= 500) console.error(JSON.stringify({ service, ...fields, traceId }));
       const target = destination();
       if (!target) return;
       const span = {
