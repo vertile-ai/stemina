@@ -82,6 +82,28 @@ async function rawSessionCookie(userId: string) {
   return `stemina.session_token=${encodeURIComponent(`${token}.${createHmac('sha256', SECRET).update(token).digest('base64')}`)}`;
 }
 
+test('a learner can set a 2-character handle, but a 1-character handle is rejected', async (t) => {
+  if (!db) return t.skip('the local Postgres is not running');
+  const cookie = (await signIn('friend')).cookie;
+  const [{ handle: original }] = await db`select handle from profiles where user_id = ${ids.friend}`;
+  try {
+    const ok = await call(cookie, '/api/profile', 'PATCH', { handle: 'GG' });
+    assert.equal(ok.status, 200);
+    const [{ handle: saved }] = await db`select handle from profiles where user_id = ${ids.friend}`;
+    assert.equal(saved, 'gg');
+    for (const h of ['g', '', 'a'.repeat(21), 'a.b']) {
+      const bad = await call(cookie, '/api/profile', 'PATCH', { handle: h });
+      assert.equal(bad.status, 400, h);
+      const body = (await bad.json()) as { error: string };
+      assert.match(body.error, /Handles are 2–20 letters, numbers or _/);
+    }
+    const [{ handle: unchanged }] = await db`select handle from profiles where user_id = ${ids.friend}`;
+    assert.equal(unchanged, 'gg');
+  } finally {
+    await db`update profiles set handle = ${original} where user_id = ${ids.friend}`;
+  }
+});
+
 test('a learner deletes their account: blocked everywhere, hidden from others, learning data kept', async (t) => {
   if (!db) return t.skip('the local Postgres is not running');
   const gone = await signIn('gone');

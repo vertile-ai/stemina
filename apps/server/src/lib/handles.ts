@@ -1,6 +1,6 @@
 // Default Arena handles for new sign-ins: an adjective, an animal and digits ('brave_wombat_417'). The handle is public
 // (leaderboards, friends, matches) and the Privacy page promises "never your name or email", so it is never derived
-// from the email. Learners can change it on their profile (3–20 of a–z, 0–9, _).
+// from the email. Learners can change it on their profile (2–20 of a–z, 0–9, _).
 import { randomInt } from 'node:crypto';
 
 export const HANDLE_ADJECTIVES = [
@@ -15,7 +15,7 @@ export const HANDLE_ANIMALS = [
   'fox', 'hare', 'badger', 'heron', 'osprey', 'seal', 'orca', 'bison', 'yak', 'raven', 'robin', 'wallaby',
 ] as const;
 
-export const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/;
+export const HANDLE_PATTERN = /^[a-z0-9_]{2,20}$/;
 /** The shape of a generated handle, so a migration or a check can tell one from a handle the learner chose. */
 export const NEUTRAL_HANDLE = /^[a-z]+_[a-z]+_\d{3}$/;
 

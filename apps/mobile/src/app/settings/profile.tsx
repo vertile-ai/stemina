@@ -16,7 +16,7 @@ export default function Profile() {
   const [handle, setHandle] = useState(me.profile.handle);
   const newName = name.trim();
   const newHandle = handle.trim().toLowerCase();
-  const valid = newName.length >= 1 && newName.length <= 40 && /^[a-z0-9_]{3,20}$/.test(newHandle);
+  const valid = newName.length >= 1 && newName.length <= 40 && /^[a-z0-9_]{2,20}$/.test(newHandle);
   const changed = newName !== me.user.name || newHandle !== me.profile.handle;
   const code = me.profile.friendCode;
 
@@ -32,7 +32,7 @@ export default function Profile() {
     <SettingsPage title="Profile">
       <Card style={{ gap: 16 }}>
         <Field label="Name" value={name} onChangeText={(t) => { setName(t); save.reset(); }} maxLength={40} autoComplete="name" textContentType="name" />
-        <Field label="Handle" hint="Shown in the Arena. 3–20 letters, numbers or _" value={handle} onChangeText={(t) => { setHandle(t); save.reset(); }} maxLength={20}
+        <Field label="Handle" hint="Shown in the Arena. 2–20 letters, numbers or _" value={handle} onChangeText={(t) => { setHandle(t); save.reset(); }} maxLength={20}
           autoCapitalize="none" autoCorrect={false} spellCheck={false} />
         <SaveError error={save.error} />
         <Button title={save.isPending ? 'Saving…' : 'Save'} busy={save.isPending} disabled={!valid || !changed} onPress={() => void submit().catch(() => {})} />

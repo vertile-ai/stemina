@@ -149,7 +149,7 @@ profile.patch('/profile', async (c) => {
   }
   if (b.handle !== undefined) {
     const h = b.handle.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,20}$/.test(h)) throw badRequest('Handles are 3–20 letters, numbers or _');
+    if (!/^[a-z0-9_]{2,20}$/.test(h)) throw badRequest('Handles are 2–20 letters, numbers or _');
     set.handle = h;
   }
   if (b.state !== undefined) {

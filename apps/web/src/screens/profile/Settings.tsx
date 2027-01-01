@@ -56,7 +56,7 @@ function Account({ me }: { me: Me }) {
           <Input name="name" defaultValue={me.user.name} required maxLength={40} autoComplete="given-name" />
         </Field>
         <Field label="Handle" hint="(shown in the Arena)">
-          <Input name="handle" defaultValue={me.profile.handle} required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]{3,20}" autoCapitalize="none" spellCheck={false} />
+          <Input name="handle" defaultValue={me.profile.handle} required minLength={2} maxLength={20} pattern="[A-Za-z0-9_]{2,20}" autoCapitalize="none" spellCheck={false} />
         </Field>
         <Field label="Email">
           <Input value={me.user.email ?? ''} placeholder={me.user.email ? undefined : 'No sign-in email'} readOnly disabled className="text-muted" />
