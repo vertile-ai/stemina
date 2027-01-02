@@ -11,7 +11,7 @@ import { DEFAULT_COMPANION_NAME } from '@app/shared';
 import { type LanguageModel, generateText, jsonSchema, type ModelMessage, NoObjectGeneratedError, Output, type SystemModelMessage } from 'ai';
 import { loadPrompt } from '../ai/prompts';
 import { annotate } from '../../../classes-server/audit-core.mjs';
-import { captureError } from '../../../classes-server/observability.mjs';
+import { log } from '../../../classes-server/observability.mjs';
 
 export type ChatRole = 'user' | 'assistant';
 export type ChatMessage = Extract<ModelMessage, { role: ChatRole }>;
@@ -195,7 +195,11 @@ async function complete(
     const outputTokens = res.usage.outputTokens ?? 0;
     return { text: res.text, modelId, inputTokens, outputTokens, totalTokens: inputTokens + outputTokens, cacheReadTokens, cacheWriteTokens };
   } catch (e) {
-    captureError(e, { code: 'AI_COMPLETION_FAILED', operation: req.schema?.name === 'mina_turn' ? 'mina.turn' : 'ai.complete' });
+    const mina = req.schema?.name === 'mina_turn';
+    log.play.error(e, {
+      code: 'AI_COMPLETION_FAILED', operation: mina ? 'mina.turn' : 'ai.complete',
+      message: mina ? 'Ask Mina could not generate a reply' : 'AI completion failed',
+    });
     annotate({ ai: { model: modelId, latencyMs: Date.now() - started, finish: e instanceof Error && e.name === 'TimeoutError' ? 'timeout' : 'error' } });
     if (req.schema?.name === 'mina_turn') {
       // The SDK parses completed JSON before the route sees it. Never log its raw error or model text.

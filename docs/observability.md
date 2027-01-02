@@ -12,4 +12,13 @@ After a successful local `client_events` write, the API forwards a reduced batch
 
 Both exports run asynchronously with a three-second timeout. A service outage can leave gaps in the remote timeline without blocking the application.
 
-During a Play or Classes request, call `captureError(error, { code: 'AI_COMPLETION_FAILED', operation: 'ai.complete' })` from `apps/classes-server/observability.mjs` for a final business failure. Use fixed identifiers and call it before the handler returns. The request span keeps its actual HTTP status and carries the last failure code, operation and safe error category. No message, stack, answer or recipient is sent. Normal validation failures and user cancellation do not need reporting.
+Use the server logger in `apps/classes-server/observability.mjs` for a final business failure before the handler returns. Choose the logger that owns the operation, even if a different role initiated the request.
+
+```js
+log.teacher.error(error, {
+  code: "HOMEWORK_REVIEW_FAILED", operation: "homework.review",
+  message: "Could not save homework review",
+});
+```
+
+Use `log.play`, `log.student`, `log.teacher`, `log.parent` or `log.shared`. Use shared for common Classes services such as mail delivery. The last failure stays on the request span even for HTTP 200. Keep the message fixed and suitable for a lock screen. Never include exception text, answers, names or recipients. Other Classes API and browser errors use the server-side role when known and Shared otherwise. Normal validation failures and cancellations do not need reporting.

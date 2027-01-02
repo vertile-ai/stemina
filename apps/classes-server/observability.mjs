@@ -1,11 +1,30 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { annotate, keepAlive } from "./audit-core.mjs";
 
-// A handled failure can still return HTTP 200. Keep its code on the same server span.
-export function captureError(error, { code, operation }) {
-  if (error?.name === "AbortError") return;
-  const errorType = error instanceof TypeError ? "TypeError" : error?.name === "TimeoutError" ? "TimeoutError" : "Error";
-  annotate({ businessError: { errorCode: code, operation, errorType } });
+// Only developer-authored text belongs in a notification. Never use exception messages or request data.
+export class BusinessLogger {
+  constructor(prefix) {
+    this.prefix = prefix;
+  }
+
+  error(error, { code, operation, message }) {
+    if (error?.name === "AbortError") return;
+    const errorType = error instanceof TypeError ? "TypeError" : error?.name === "TimeoutError" ? "TimeoutError" : "Error";
+    annotate({ businessError: { errorCode: code, operation, errorType, alertPrefix: this.prefix, alertMessage: message } });
+  }
+}
+
+export const log = {
+  play: new BusinessLogger("STEMina Play"),
+  student: new BusinessLogger("Classes Student"),
+  teacher: new BusinessLogger("Classes Teacher"),
+  parent: new BusinessLogger("Classes Parent"),
+  shared: new BusinessLogger("Classes Shared"),
+};
+
+function requestLogger(app, role) {
+  if (app === "play") return log.play;
+  return role === "student" || role === "teacher" || role === "parent" ? log[role] : log.shared;
 }
 
 // Classes may load the server environment after importing this module.
@@ -38,13 +57,16 @@ export function exportActivity(rows) {
   const target = destination();
   if (!target) return;
   const { app, visitId } = rows[0];
-  const events = rows.map(({ name, clientTs, path, props }) => {
+  const events = rows.map(({ name, clientTs, path, props, actorRole }) => {
     const event = { at: clientTs?.getTime() ?? Date.now(), type: types[name] ?? name, page: path?.match(screen)?.[0] };
     if (name === "api_request") {
       return { ...event, type: props.status ? "request.response" : "request.error", name: props.method,
         status: props.status, durationMs: props.durationMs, requestId: props.requestId };
     }
-    if (name === "js_error") event.name = props.name;
+    if (name === "js_error") {
+      event.name = props.name;
+      event.alertPrefix = requestLogger(app, actorRole).prefix;
+    }
     if (name === "page_leave") event.durationMs = props.dwellMs;
     return event;
   });
@@ -66,7 +88,7 @@ export function startRequest(service, method, traceparent) {
   if (!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(method)) method = "OTHER";
   return {
     requestId,
-    finish(route, statusCode, error, extra) {
+    finish(route, statusCode, error, extra, role) {
       const batch = extra?.browserBatch;
       const end = Math.max(started, Date.now());
       const fields = { level: statusCode >= 500 ? "error" : "info", requestId, method, route, statusCode, durationMs: end - started,
@@ -82,6 +104,7 @@ export function startRequest(service, method, traceparent) {
         fields.errorType = typeof name === "string" && /^(?:Type|Reference|Syntax|Range|Abort|Timeout|Postgres|DrizzleQuery)Error$/.test(name)
           ? name : error ? "Error" : "HTTP";
       }
+      if (fields.level === "error") fields.alertPrefix = requestLogger(service, role).prefix;
       if (extra?.businessError) Object.assign(fields, extra.businessError, { level: "error" });
       if (statusCode >= 500) console.error(JSON.stringify({ service, ...fields, traceId }));
       const target = destination();

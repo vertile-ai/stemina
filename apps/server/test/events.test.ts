@@ -10,7 +10,7 @@ import { parseEnv } from 'node:util';
 import postgres from 'postgres';
 import { flushAudit, requestInfo, runWithRequest } from '../../classes-server/audit-core.mjs';
 import { CLIENT_EVENTS, Limiter, cleanPath, forgetVisits, markPlaced, toRows, validateBatch, type ClientEventRow } from '../../classes-server/events-core.mjs';
-import { captureError, startRequest } from '../../classes-server/observability.mjs';
+import { log, startRequest } from '../../classes-server/observability.mjs';
 import { eventsRoute } from '../src/lib/events';
 
 const vid = 'visit-abc12345';
@@ -98,8 +98,8 @@ test('only stored activity reaches the collector, without identities, labels or 
   assert.equal(send.mock.callCount(), 0);
   await post(app, batch);
   const info = requestInfo({}, { requestId: request.requestId });
-  runWithRequest(info, () => captureError(new TypeError('private-student-answer'), {
-    code: 'AI_COMPLETION_FAILED', operation: 'ai.complete',
+  runWithRequest(info, () => log.play.error(new TypeError('private-student-answer'), {
+    code: 'AI_COMPLETION_FAILED', operation: 'ai.complete', message: 'AI completion failed',
   }));
   request.finish('/api/lesson/:id', 200, undefined, info.extra);
   await flushAudit();
@@ -119,7 +119,10 @@ test('only stored activity reaches the collector, without identities, labels or 
   assert.ok(JSON.stringify(trace.body).includes(request.requestId));
   const span = trace.body.resourceSpans[0].scopeSpans[0].spans[0];
   assert.equal(span.status.code, 2);
-  assert.match(JSON.stringify(span), /AI_COMPLETION_FAILED/);
+  const attrs = Object.fromEntries(span.attributes.map(({ key, value }: { key: string; value: { stringValue: string } }) => [key, value.stringValue]));
+  assert.equal(attrs.errorCode, 'AI_COMPLETION_FAILED');
+  assert.equal(attrs.alertPrefix, 'STEMina Play');
+  assert.equal(attrs.alertMessage, 'AI completion failed');
   assert.doesNotMatch(JSON.stringify(span), /private-student-answer/);
 });
 

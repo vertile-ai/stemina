@@ -34,7 +34,7 @@ import { type AppEnv, aiOff, badRequest, jsonBody, notFound, optString, userId }
 import { db } from '../db';
 import { type ChatMessage, aiConfigured, chatCompletionWithUsage, unwrapJsonText } from '../lib/ai';
 import { annotate, audited, recordAudit } from '../lib/audit';
-import { captureError } from '../../../classes-server/observability.mjs';
+import { log } from '../../../classes-server/observability.mjs';
 import { companionPersona } from '../lib/companions';
 import { dayIn, newId } from '../lib/ids';
 import { INTEREST_TOPICS, fallbackSuggestions } from '../lib/interests';
@@ -175,7 +175,7 @@ mina.post('/mina', bodyLimit({ maxSize: MINA_FILE_BYTES + 128 * 1024, onError: (
   if (!ai) throw new HTTPException(502, { message: MINA_ERRORS.failed });
   const parsed = parseMinaReply(unwrapJsonText(ai.text));
   if (parsed.error) {
-    captureError(null, { code: 'MINA_INVALID_ANSWER', operation: 'mina.turn' });
+    log.play.error(null, { message: 'Ask Mina returned an invalid answer', code: 'MINA_INVALID_ANSWER', operation: 'mina.turn' });
     annotate({ validation: parsed.error });
     throw new HTTPException(502, { message: MINA_ERRORS.failed });
   }
