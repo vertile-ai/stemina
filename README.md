@@ -1,4 +1,6 @@
 # STEMina
+> **Source available under the [MIT License with Commons Clause v1.0](LICENSE).**
+> You can study, modify, self-host and share STEMina under these terms. You need separate permission to sell a product or service whose value comes entirely or substantially from STEMina’s functionality. This includes offering a paid hosted copy of STEMina. For commercial licensing, contact [hello@stemina.com.au](mailto:hello@stemina.com.au).
 
 A TypeScript workspace for STEM lessons, practice, tutoring and multiplayer quizzes. The example catalogue contains four short lessons, four practice questions and twenty timed questions. Ranked matches require two players.
 
