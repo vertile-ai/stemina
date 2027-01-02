@@ -14,7 +14,8 @@ import type { Context, Handler, MiddlewareHandler } from 'hono';
 import { matchedRoutes } from 'hono/route';
 import { startRequest } from '../../../classes-server/observability.mjs';
 import { annotate, createAuditor, hashRef, requestInfo, runWithRequest, setActor, currentRequest, type Adapter, type AuditEvent, type AuditSpec, type StreamEnd } from '../../../classes-server/audit-core.mjs';
-import type { AppEnv } from '../context';
+import { aiOff, type AppEnv } from '../context';
+import { MINA_ERRORS } from '@app/shared';
 import { db } from '../db';
 import { auditEvents } from '../schema';
 
@@ -156,7 +157,11 @@ export const auditRequest = (): MiddlewareHandler<AppEnv> => async (c, next) => 
   await runWithRequest(info, next);
   c.header('X-Request-Id', op.requestId);
   const route = matchedRoutes(c).find(r => r.method === c.req.method && r.path.startsWith('/api/'))?.path;
-  op.finish(route ?? '/api/*', c.res.status, c.error, info.extra);
+  // Only a deliberate AI-off probe can expect this failure. The server also verifies the test identity.
+  const expectedError = c.req.method === 'POST' && (route === '/api/mina' || route === '/api/mina/aside')
+    && aiOff(c) && c.req.header('x-e2e-expected-status') === '503'
+    && c.res.status === 503 && c.error?.message === MINA_ERRORS.unavailable;
+  op.finish(route ?? '/api/*', c.res.status, c.error, { ...info.extra, expectedError });
 };
 
 /** The current request's IP, user agent and request id, or undefined outside a request. */

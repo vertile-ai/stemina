@@ -9,7 +9,8 @@ import { secureHeaders } from 'hono/secure-headers';
 import { CLIENT_ORIGINS, auth, verifyVertileToken } from './auth';
 import type { AppEnv } from './context';
 import { db, sql } from './db';
-import { audited, auditRequest, bearerRef, setActor } from './lib/audit';
+import { annotate, audited, auditRequest, bearerRef, setActor } from './lib/audit';
+import { isTestAddress } from '../../classes-server/email-log.mjs';
 import { eventsRoute } from './lib/events';
 import { rateLimit } from './lib/rate-limit';
 import { provisionFromAccessToken, SessionError } from './lib/vertile-session';
@@ -74,6 +75,7 @@ app.route('/api', eventsRoute({
   actor: async (headers) => {
     const s = await auth.api.getSession({ headers });
     if (!s) return null;
+    if (isTestAddress(s.user.email)) annotate({ e2e: true });
     const [m] = await db.select({ role: members.roleKey }).from(members).where(eq(members.userId, s.user.id));
     return { id: s.user.id, role: m?.role ?? null, sessionRef: s.session.id };
   },
@@ -121,6 +123,7 @@ app.use('/api/*', async (c, next) => {
   // A deleted account (DELETE /api/account). Phone tokens stay valid until they expire, so this is where they stop.
   if (row.user.deletedAt) return c.json({ error: ACCOUNT_DELETED_MESSAGE, code: ACCOUNT_DELETED }, 403);
   const { id, name, email } = row.user;
+  if (isTestAddress(email)) annotate({ e2e: true });
   c.set('member', { user: { id, name, email }, org: row.org, role: { key: row.role.key, name: row.role.name, permissions: row.role.permissions }, orgId: row.org.id });
   // Who this request is, for the audit log: the session row for a cookie, a hash of the token for the phone app.
   setActor({ id, role: row.role.key }, cookieSession?.session.id ?? bearerRef(c.req.header('authorization') ?? ''));

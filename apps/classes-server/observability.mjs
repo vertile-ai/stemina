@@ -1,5 +1,9 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { annotate, keepAlive } from "./audit-core.mjs";
+import { annotate, currentRequest, keepAlive } from "./audit-core.mjs";
+
+function traffic(extra) {
+  return extra?.e2e || process.env.STEMINA_E2E_NO_EXTERNAL === "1" ? "e2e" : "real";
+}
 
 // Only developer-authored text belongs in a notification. Never use exception messages or request data.
 export class BusinessLogger {
@@ -71,7 +75,7 @@ export function exportActivity(rows) {
     return event;
   });
   keepAlive(send(target, "/v1/rum/activity", {
-    app, visitId: createHmac("sha256", target.token).update("visit:" + app + ":" + visitId).digest("hex"),
+    app, kind: traffic(currentRequest()?.extra), visitId: createHmac("sha256", target.token).update("visit:" + app + ":" + visitId).digest("hex"),
     environment: process.env.VERCEL_ENV || "local", release: process.env.VERCEL_DEPLOYMENT_ID || "local", events,
   }, app));
 }
@@ -93,6 +97,10 @@ export function startRequest(service, method, traceparent) {
       const end = Math.max(started, Date.now());
       const fields = { level: statusCode >= 500 ? "error" : "info", requestId, method, route, statusCode, durationMs: end - started,
         release: process.env.VERCEL_DEPLOYMENT_ID || "local" };
+      fields.traffic = traffic(extra);
+      if (fields.traffic === "e2e" && extra?.expectedError && statusCode === 503 && !extra.businessError && !batch?.writeFailed) {
+        fields.expectedError = "true";
+      }
       if (batch?.jsErrors) fields.jsErrors = batch.jsErrors;
       if (batch?.writeFailed) {
         fields.level = "error";

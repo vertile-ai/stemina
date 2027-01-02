@@ -1,6 +1,6 @@
 import { CLASSES_EMAILS, INVITATION_DAYS, classesMail } from "./email.mjs";
 import { log } from "./observability.mjs";
-import { classesTemplate, emailHealth, logEmailSend, resendFailure } from "./email-log.mjs";
+import { classesTemplate, emailHealth, isTestAddress, logEmailSend, resendFailure } from "./email-log.mjs";
 import { sendTestMail, testMailRoute } from "./test-mail.mjs";
 import { canSend, checkMail } from "./email-core.mjs";
 import { requestFamilyLink, confirmFamilyLink, pendingFamilyRequests } from "./family-links.mjs";
@@ -825,8 +825,11 @@ async function handler(req, res) {
     const session = token && (await sql`select user_id from classes_sessions where hash = ${hashKey(token)} and expires > ${Date.now()}`)[0];
     if (path === "/api/events" && req.method === "POST") {
       // The browser's usage events. Open to the sign-in page too; who it was comes from the session, never the body.
-      const who = session ? { id: session.user_id, sessionRef: hashKey(token).slice(0, 16),
-        role: (await sql`select profile->>'role' as role from classes_accounts where id = ${session.user_id}`)[0]?.role ?? null } : null;
+      const profile = session && (await sql`select profile->>'role' as role,
+        coalesce(profile->>'loginEmail', profile->>'invitedEmail') as email
+        from classes_accounts where id = ${session.user_id}`)[0];
+      if (isTestAddress(profile?.email)) annotate({ e2e: true });
+      const who = session ? { id: session.user_id, sessionRef: hashKey(token).slice(0, 16), role: profile?.role ?? null } : null;
       return ingestEvents({ sql, req, res, who });
     }
     if (!session && path === "/api/profile" && req.method === "GET") {
@@ -840,6 +843,7 @@ async function handler(req, res) {
     const user =
       session && roster.find((person) => person.id === session.user_id);
     if (!user || user.disabled) fail(401, "Use your private sign-in link.");
+    if (isTestAddress(user.loginEmail || user.invitedEmail)) annotate({ e2e: true });
     setActor({ id: user.id, role: user.role }, hashKey(token).slice(0, 16)); // for the audit log
     // Every account has a time zone: a first visit takes the visitor's IP location, else Adelaide stays (time-zone.mjs).
     const zone = timeZonePatch(user, req.headers);

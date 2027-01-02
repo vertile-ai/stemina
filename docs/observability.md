@@ -22,3 +22,9 @@ log.teacher.error(error, {
 ```
 
 Use `log.play`, `log.student`, `log.teacher`, `log.parent` or `log.shared`. Use shared for common Classes services such as mail delivery. The last failure stays on the request span even for HTTP 200. Keep the message fixed and suitable for a lock screen. Never include exception text, answers, names or recipients. Other Classes API and browser errors use the server-side role when known and Shared otherwise. Normal validation failures and cancellations do not need reporting.
+
+## E2E traffic
+
+Authenticated Play and Classes requests use the server's test mailbox list. The isolated local E2E runtime also sets `STEMINA_E2E_NO_EXTERNAL=1`. Logs and traces retain the original status, error level and `traffic=real|e2e`. Anonymous requests without a verified test identity default to real. Never send mailbox addresses to the collector.
+
+Only the two deliberate AI-off probes to `POST /api/mina` and `POST /api/mina/aside` send `x-e2e-expected-status: 503` together with `x-stemina-no-ai: 1`. The server checks the test identity, route, actual status and Mina's unavailable error before emitting `expectedError=true`. Unexpected errors remain eligible for phone alerts.
